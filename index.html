@@ -1,4 +1,237 @@
 
+let pendingPhone = null;
+
+function isEmail(value){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function normalizePhone(value){
+  let phone=value.trim().replace(/[\s()-]/g,'');
+
+  if(phone.startsWith('00')) phone='+'+phone.slice(2);
+
+  // تحويل رقم الهاتف المصري 01xxxxxxxxx إلى +201xxxxxxxxx
+  if(/^01[0125]\d{8}$/.test(phone)){
+    phone='+20'+phone.slice(1);
+  }else if(/^20[12]\d{8}$/.test(phone)){
+    phone='+'+phone;
+  }
+
+  return phone;
+}
+
+function getContact(value){
+  const input=value.trim();
+
+  if(isEmail(input)){
+    return {email:input.toLowerCase()};
+  }
+
+  const phone=normalizePhone(input);
+
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+    throw new Error('أدخل بريدًا إلكترونيًا صحيحًا أو رقم هاتف صحيحًا مع مفتاح الدولة');
+  }
+
+  return {phone};
+}
+
+async function register(){
+  const name=$('newname').value.trim();
+  const contact=$('newemail').value.trim();
+  const password=$('newpass').value;
+  const btn=$('regbtn');
+
+  message('regmsg','');
+
+  if(!name||!contact||password.length<6){
+    message('regmsg','أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل');
+    return;
+  }
+
+  setLoading(btn,true,'جارٍ إنشاء الحساب...');
+
+  try{
+    const credentials=getContact(contact);
+
+    const {data,error}=await db.auth.signUp({
+      ...credentials,
+      password,
+      options:{
+        data:{full_name:name}
+      }
+    });
+
+    if(error)throw error;
+
+    if(data.session&&data.user){
+      await ensureProfile(data.user,name);
+      await openApp(data.user);
+      return;
+    }
+
+    if(credentials.phone){
+      pendingPhone=credentials.phone;
+      $('otpbox').classList.remove('hidden');
+      message('regmsg','تم إرسال رمز التحقق إلى هاتفك. أدخله لإكمال التسجيل.','green');
+    }else{
+      message('regmsg','تم إنشاء الحساب. افحص بريدك الإلكتروني واضغط رابط التأكيد ثم سجّل الدخول.','green');
+    }
+
+  }catch(e){
+    message('regmsg',errorText(e));
+  }finally{
+    setLoading(btn,false);
+  }
+}
+
+async function verifyPhone(){
+  if(!pendingPhone){
+    message('regmsg','ابدأ إنشاء الحساب برقم الهاتف أولًا');
+    return;
+  }
+
+  const token=$('otpcode').value.trim();
+
+  if(!/^\d{6}$/.test(token)){
+    message('regmsg','أدخل رمز التحقق المكون من 6 أرقام');
+    return;
+  }
+
+  const btn=$('verifybtn');
+  setLoading(btn,true,'جارٍ التحقق...');
+
+  try{
+    const {data,error}=await db.auth.verifyOtp({
+      phone:pendingPhone,
+      token,
+      type:'sms'
+    });
+
+    if(error)throw error;
+
+    if(!data.user)throw new Error('لم يتم العثور على الحساب');
+
+    await ensureProfile(data.user,$('newname').value.trim());
+    pendingPhone=null;
+    await openApp(data.user);
+
+  }catch(e){
+    message('regmsg','تعذر التحقق: '+errorText(e));
+  }finally{
+    setLoading(btn,false);
+  }
+}
+
+async function login(){
+  const identifier=$('email').value.trim();
+  const password=$('password').value;
+  const btn=$('loginbtn');
+
+  message('loginmsg','');
+
+  if(!identifier||!password){
+    message('loginmsg','أدخل البريد الإلكتروني أو رقم الهاتف وكلمة المرور');
+    return;
+  }
+
+  setLoading(btn,true,'جارٍ تسجيل الدخول...');
+
+  try{
+    const credentials=getContact(identifier);
+
+    const {data,error}=await db.auth.signInWithPassword({
+      ...credentials,
+      password
+    });
+
+    if(error)throw error;
+
+    await ensureProfile(data.user);
+    await openApp(data.user);
+
+  }catch(e){
+    message('loginmsg',errorText(e));
+  }finally{
+    setLoading(btn,false);
+  }
+}
+
+async function resetPassword(){
+  const identifier=$('email').value.trim();
+
+  if(!identifier){
+    message('loginmsg','اكتب بريدك الإلكتروني أو رقم هاتفك أولًا');
+    return;
+  }
+
+  try{
+    const credentials=getContact(identifier);
+
+    if(credentials.phone){
+      message('loginmsg','استعادة كلمة المرور عبر الهاتف تحتاج تفعيل مسار استعادة SMS في وصال.');
+      return;
+    }
+
+    const {error}=await db.auth.resetPasswordForEmail(
+      credentials.email
+    );
+
+    if(error)throw error;
+
+    message('loginmsg','تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.','green');
+
+  }catch(e){
+    message('loginmsg',errorText(e));
+  }
+}
+
+    $('verifybtn').onclick=verifyPhone;
+    
+<section class="auth" id="auth">
+<div class="authbox">
+<div class="logo">وصال</div>
+<p class="tag">عالمك الاجتماعي في مكان واحد</p>
+
+<div id="login">
+<h2>مرحبًا بعودتك</h2>
+<input class="field" id="email" type="text"
+placeholder="البريد الإلكتروني أو رقم الهاتف"
+autocomplete="username">
+<input class="field" id="password" type="password"
+placeholder="كلمة المرور" autocomplete="current-password">
+<div class="msg" id="loginmsg"></div>
+<button class="primary full" id="loginbtn">تسجيل الدخول</button>
+<button class="secondary full" id="resetbtn">نسيت كلمة المرور؟</button>
+<div class="switch">ليس لديك حساب؟
+<button id="showregister">إنشاء حساب جديد</button></div>
+</div>
+
+<div id="register" class="hidden">
+<h2>انضم إلى وصال</h2>
+<input class="field" id="newname" placeholder="الاسم الكامل">
+<input class="field" id="newemail" type="text"
+placeholder="البريد الإلكتروني أو رقم الهاتف">
+<input class="field" id="newpass" type="password"
+placeholder="كلمة المرور (6 أحرف على الأقل)">
+<div class="msg" id="regmsg"></div>
+<button class="primary full" id="regbtn">إنشاء حساب</button>
+
+<div id="otpbox" class="hidden">
+<p>أدخل رمز التحقق المرسل إلى هاتفك</p>
+<input class="field" id="otpcode" inputmode="numeric"
+maxlength="6" placeholder="رمز التحقق">
+<button class="primary full" id="verifybtn">تأكيد الحساب</button>
+</div>
+
+<div class="switch">لديك حساب؟
+<button id="showlogin">تسجيل الدخول</button></div>
+</div>
+
+<p class="notice">وصال © 2026</p>
+</div>
+</section>
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,75 +239,84 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1769e0">
 <title>وصال | WESAL</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f0f2f5;color:#202b3c;font-family:Arial,Tahoma,sans-serif}
+:root{--blue:#1769e0;--bg:#f0f2f5;--white:#fff;--text:#202b3c;--muted:#718096;--line:#e5e7eb}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
-:root{--blue:#1769e0;--dark:#172b4d}
+.hidden{display:none!important}
+button:disabled{opacity:.6;cursor:wait}
 .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#10264c,#1769e0)}
-.authbox{background:white;width:100%;max-width:420px;padding:28px;border-radius:22px;box-shadow:0 12px 40px #0003}
+.authbox{background:white;width:100%;max-width:420px;padding:28px;border-radius:20px;box-shadow:0 12px 40px #0003}
 .logo{font-size:48px;text-align:center;font-weight:900;color:var(--blue)}
 .tag{text-align:center;color:#8290a4;margin:5px 0 25px}
 h2{text-align:center}
 .field{width:100%;padding:14px;border:1px solid #ddd;border-radius:11px;margin:7px 0;outline:none}
-.field:focus{border-color:var(--blue)}
-.primary{background:var(--blue);color:white;padding:14px;border-radius:10px;font-weight:bold}
-.full{width:100%;margin-top:10px}
+.field:focus,textarea:focus{border-color:var(--blue)}
+.primary{background:var(--blue);color:white;padding:13px;border-radius:10px;font-weight:bold}
 .secondary{background:#eaf1ff;color:var(--blue);padding:12px;border-radius:10px}
-.switch{text-align:center;margin-top:20px;color:#718096}
+.full{width:100%;margin-top:10px}
+.switch{text-align:center;margin-top:18px;color:var(--muted)}
 .switch button{background:none;color:var(--blue);font-weight:bold}
-.msg{text-align:center;color:#d33;font-size:13px;min-height:20px;line-height:1.7}
+.msg{text-align:center;color:#d33;font-size:13px;min-height:22px;line-height:1.7}
 .app{display:none}
 header{height:62px;background:white;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:0 15px;box-shadow:0 1px 5px #0001}
 .brand{font-size:29px;font-weight:900;color:var(--blue)}
 .search{flex:1;max-width:430px;background:#f0f2f5;border:0;border-radius:25px;padding:12px}
 .headbtn{background:#edf2fa;width:40px;height:40px;border-radius:50%;font-size:19px}
-.layout{max-width:1100px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,650px);gap:20px;padding:0 12px}
+.layout{max-width:1150px;margin:18px auto;display:grid;grid-template-columns:220px minmax(0,650px) 220px;gap:18px;padding:0 12px}
 .sidebar{position:sticky;top:78px;height:max-content}
 .menu{padding:14px;border-radius:12px;font-weight:bold;cursor:pointer;margin-bottom:4px}
 .menu:hover,.menu.active{background:#e2ebff;color:var(--blue)}
 main{min-width:0}
 .card{background:white;padding:15px;border-radius:14px;margin-bottom:14px;box-shadow:0 1px 4px #0000000b}
-.avatar{width:43px;height:43px;border-radius:50%;background:#dce8ff;display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.avatar{width:43px;height:43px;border-radius:50%;background:#dce8ff;display:grid;place-items:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .stories{display:flex;gap:10px;overflow:auto}
-.story{min-width:95px;height:130px;border-radius:13px;background:linear-gradient(140deg,#1769e0,#8cb6ff);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-weight:bold}
+.story{min-width:95px;height:125px;border-radius:13px;background:linear-gradient(140deg,#1769e0,#8cb6ff);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-weight:bold}
 .story.add{background:#e9f0ff;color:var(--blue)}
 .composer{display:flex;align-items:center;gap:10px}
 .composer input{flex:1;min-width:0;border:0;background:#f0f2f5;border-radius:25px;padding:13px}
-.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:13px;padding-top:10px}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:13px;padding-top:10px;gap:5px}
 .actions button{background:white;color:#69758a;padding:8px}
 .posthead{display:flex;align-items:center;gap:10px}
-.posttext{line-height:1.8;white-space:pre-wrap;margin:15px 0}
-.postimg{width:100%;max-height:450px;object-fit:contain;border-radius:10px}
+.posttext{line-height:1.9;white-space:pre-wrap;margin:15px 0}
+.postimg{width:100%;max-height:450px;object-fit:contain;border-radius:10px;margin-top:10px}
 .postactions{display:flex;border-top:1px solid #eee;padding-top:8px;gap:5px}
 .postactions button{flex:1;padding:11px;background:white;color:#64748b;border-radius:8px}
 .postactions button:hover{background:#f0f2f5}
 .page{display:none}
 .page.active{display:block}
-.bottom{display:none;position:fixed;bottom:0;left:0;right:0;background:white;z-index:15;justify-content:space-around;padding:10px 0;border-top:1px solid #ddd}
+.bottom{display:none;position:fixed;bottom:0;left:0;right:0;background:white;z-index:15;justify-content:space-around;padding:9px 0;border-top:1px solid #ddd}
 .bottom button{background:none;color:#667085;font-size:11px}
 .bottom b{display:block;font-size:21px}
-.notice{color:#718096;text-align:center;padding:20px}
+.notice{color:#718096;text-align:center;padding:20px;line-height:1.8}
 .profilecover{height:140px;background:linear-gradient(120deg,#1769e0,#9dc1ff);border-radius:12px}
 .profileinfo{text-align:center;margin-top:-35px}
-.profileinfo .avatar{margin:auto;width:75px;height:75px;border:4px solid white}
+.profileinfo .avatar{margin:auto;width:78px;height:78px;border:4px solid white}
 textarea{width:100%;min-height:90px;padding:12px;border:1px solid #ddd;border-radius:10px;resize:vertical}
-.status{text-align:center;padding:8px;font-size:13px;color:#64748b}
 .commentline{background:#f2f4f8;padding:9px;border-radius:8px;margin:7px 0;line-height:1.6}
+.commentbox{display:flex;gap:6px;margin-top:10px}
+.commentbox input{flex:1;min-width:0;border:1px solid #ddd;border-radius:9px;padding:10px}
+.small{font-size:12px;color:var(--muted)}
+.rightbox{position:sticky;top:78px;height:max-content}
+.userrow{display:flex;align-items:center;gap:9px;padding:8px 0}
+.userrow b{font-size:14px}
+.danger{color:#d33}
+@media(max-width:950px){.layout{grid-template-columns:190px minmax(0,650px)}.rightbox{display:none}}
 @media(max-width:700px){
 .layout{display:block;margin:10px auto;padding:0 8px}
 .sidebar{display:none}
 .bottom{display:flex}
-body{padding-bottom:65px}
+body{padding-bottom:70px}
 header{padding:0 8px;gap:7px}
 .brand{font-size:25px}
 .search{min-width:0;font-size:12px}
+.card{padding:12px}
 }
 </style>
 </head>
-
 <body>
 
 <section class="auth" id="auth">
@@ -84,24 +326,23 @@ header{padding:0 8px;gap:7px}
 
 <div id="login">
 <h2>مرحبًا بعودتك</h2>
-<input class="field" id="email" type="email" placeholder="البريد الإلكتروني">
-<input class="field" id="password" type="password" placeholder="كلمة المرور">
+<input class="field" id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+<input class="field" id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
 <div class="msg" id="loginmsg"></div>
-<button class="primary full" id="loginbtn" onclick="login()">تسجيل الدخول</button>
-<button class="secondary full" onclick="resetPassword()">نسيت كلمة المرور؟</button>
-<div class="switch">ليس لديك حساب؟ <button onclick="showRegister()">إنشاء حساب جديد</button></div>
+<button class="primary full" id="loginbtn">تسجيل الدخول</button>
+<button class="secondary full" id="resetbtn">نسيت كلمة المرور؟</button>
+<div class="switch">ليس لديك حساب؟ <button id="showregister">إنشاء حساب جديد</button></div>
 </div>
 
-<div id="register" style="display:none">
+<div id="register" class="hidden">
 <h2>انضم إلى وصال</h2>
-<input class="field" id="newname" placeholder="الاسم الكامل">
-<input class="field" id="newemail" type="email" placeholder="البريد الإلكتروني">
-<input class="field" id="newpass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+<input class="field" id="newname" placeholder="الاسم الكامل" autocomplete="name">
+<input class="field" id="newemail" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+<input class="field" id="newpass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password">
 <div class="msg" id="regmsg"></div>
-<button class="primary full" id="regbtn" onclick="register()">إنشاء حساب</button>
-<div class="switch">لديك حساب؟ <button onclick="showLogin()">تسجيل الدخول</button></div>
+<button class="primary full" id="regbtn">إنشاء حساب</button>
+<div class="switch">لديك حساب؟ <button id="showlogin">تسجيل الدخول</button></div>
 </div>
-
 <p class="notice">وصال © 2026</p>
 </div>
 </section>
@@ -109,29 +350,28 @@ header{padding:0 8px;gap:7px}
 <section class="app" id="app">
 <header>
 <div class="brand">وصال</div>
-<input class="search" id="search" placeholder="ابحث في وصال..." oninput="searchPosts()">
-<button class="headbtn" onclick="go('notifications')">🔔</button>
-<button class="headbtn" onclick="go('profile')">👤</button>
+<input class="search" id="search" placeholder="ابحث في المنشورات...">
+<button class="headbtn" id="notifybtn">🔔</button>
+<button class="headbtn" id="profilebtn">👤</button>
 </header>
 
 <div class="layout">
 <aside class="sidebar">
-<div class="menu active" onclick="go('home',this)">🏠 الرئيسية</div>
-<div class="menu" onclick="go('friends',this)">👥 الأصدقاء</div>
-<div class="menu" onclick="go('videos',this)">🎬 الفيديوهات</div>
-<div class="menu" onclick="go('messages',this)">💬 الرسائل</div>
-<div class="menu" onclick="go('notifications',this)">🔔 الإشعارات</div>
-<div class="menu" onclick="go('profile',this)">👤 ملفي الشخصي</div>
-<div class="menu" onclick="logout()">🚪 تسجيل الخروج</div>
+<div class="menu active" data-page="home">🏠 الرئيسية</div>
+<div class="menu" data-page="friends">👥 الأصدقاء</div>
+<div class="menu" data-page="videos">🎬 الفيديوهات</div>
+<div class="menu" data-page="messages">💬 الرسائل</div>
+<div class="menu" data-page="notifications">🔔 الإشعارات</div>
+<div class="menu" data-page="profile">👤 ملفي الشخصي</div>
+<div class="menu" id="logoutbtn">🚪 تسجيل الخروج</div>
 </aside>
 
 <main>
 <section class="page active" id="home">
-
 <div class="card">
 <h3>القصص والحالات</h3>
 <div class="stories">
-<div class="story add" onclick="alert('إضافة القصص ستتوفر لاحقًا')"><span>＋</span><span>أضف قصتك</span></div>
+<div class="story add"><span>＋</span><span>أضف قصتك</span></div>
 <div class="story"><span>👤</span><span>الأصدقاء</span></div>
 <div class="story"><span>🌟</span><span>لحظات جميلة</span></div>
 <div class="story"><span>💙</span><span>وصال</span></div>
@@ -140,465 +380,419 @@ header{padding:0 8px;gap:7px}
 
 <div class="card">
 <div class="composer">
-<div class="avatar">👤</div>
+<div class="avatar" id="composeravatar">👤</div>
 <input id="postinput" placeholder="بماذا تفكر؟">
 </div>
-<div class="actions">
-<button onclick="document.getElementById('photo').click()">📷 صورة</button>
-<button onclick="alert('نشر الفيديو قيد التطوير')">🎬 فيديو</button>
-<button onclick="publish()">➕ نشر</button>
-</div>
-<input type="file" id="photo" accept="image/*" hidden onchange="loadPhoto(this)">
+<textarea id="postdetails" placeholder="اكتب تفاصيل منشورك..." class="hidden"></textarea>
 <div id="preview"></div>
+<div class="actions">
+<button id="photobtn">📷 صورة</button>
+<button id="videobtn">🎬 فيديو</button>
+<button id="publishbtn">➕ نشر</button>
+</div>
+<input type="file" id="photo" accept="image/*" hidden>
 <div class="status" id="poststatus"></div>
 </div>
-
 <div id="feed"><p class="notice">جارٍ تحميل المنشورات...</p></div>
 </section>
 
 <section class="page" id="friends">
-<div class="card"><h2>👥 الأصدقاء</h2><p class="notice">البحث عن الأشخاص وإضافة الأصدقاء قيد التطوير.</p></div>
+<div class="card"><h2>👥 الأصدقاء</h2>
+<input class="field" id="usersearch" placeholder="ابحث عن مستخدم بالاسم">
+<div id="userresults"></div>
+</div>
 </section>
 
 <section class="page" id="videos">
-<div class="card"><h2>🎬 الفيديوهات</h2><p class="notice">مساحة الفيديوهات القصيرة في وصال.</p></div>
+<div class="card"><h2>🎬 الفيديوهات</h2>
+<p class="notice">قسم الفيديوهات قيد التطوير. يمكنك نشر الصور والمنشورات الآن.</p>
+</div>
 </section>
 
 <section class="page" id="messages">
-<div class="card"><h2>💬 الرسائل</h2><p class="notice">المحادثات الخاصة قيد التطوير.</p></div>
+<div class="card"><h2>💬 الرسائل</h2>
+<p class="notice">المحادثات الخاصة ستضاف في مرحلة مستقلة.</p>
+</div>
 </section>
 
 <section class="page" id="notifications">
-<div class="card"><h2>🔔 الإشعارات</h2><p class="notice">الإشعارات قيد التطوير.</p></div>
+<div class="card"><h2>🔔 الإشعارات</h2>
+<p class="notice">ستظهر إشعارات التفاعل هنا بعد إضافة نظام الإشعارات.</p>
+</div>
 </section>
 
 <section class="page" id="profile">
 <div class="card">
 <div class="profilecover"></div>
 <div class="profileinfo">
-<div class="avatar">👤</div>
-<h2 id="profilename"></h2>
+<div class="avatar" id="profileavatar">👤</div>
+<h2 id="profilename">مستخدم وصال</h2>
 <p id="profileemail"></p>
 <p>عضو في مجتمع وصال 💙</p>
+<button class="secondary" id="editnamebtn">تعديل الاسم</button>
 </div>
 </div>
+<div class="card"><h3>منشوراتي</h3><div id="myfeed"></div></div>
 </section>
 </main>
+
+<aside class="rightbox">
+<div class="card">
+<h3>مرحبًا بك في وصال 💙</h3>
+<p class="small">مساحة تجمعك بأصدقائك وتتيح لك مشاركة لحظاتك وأفكارك.</p>
+</div>
+<div class="card">
+<h3>اختصارات</h3>
+<div class="userrow">🏠 الرئيسية</div>
+<div class="userrow">👥 مجتمع وصال</div>
+<div class="userrow">💙 شارك لحظاتك</div>
+</div>
+</aside>
 </div>
 
 <nav class="bottom">
-<button onclick="go('home')"><b>🏠</b>الرئيسية</button>
-<button onclick="go('friends')"><b>👥</b>الأصدقاء</button>
-<button onclick="go('videos')"><b>🎬</b>فيديو</button>
-<button onclick="go('messages')"><b>💬</b>الرسائل</button>
-<button onclick="go('profile')"><b>👤</b>حسابي</button>
+<button data-page="home"><b>🏠</b>الرئيسية</button>
+<button data-page="friends"><b>👥</b>الأصدقاء</button>
+<button data-page="videos"><b>🎬</b>فيديو</button>
+<button data-page="messages"><b>💬</b>الرسائل</button>
+<button data-page="profile"><b>👤</b>حسابي</button>
 </nav>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://peojnludluhoasympfdd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ';
+'use strict';
 
-const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL='https://peojnludluhoasympfdd.supabase.co';
+const SUPABASE_KEY='sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ';
 
-let currentUser = null;
-let selectedImage = null;
-let posts = [];
+let db=null;
+let currentUser=null;
+let posts=[];
+let selectedImage=null;
+let searchTimer=null;
 
-function showRegister(){
-  loginBox('register');
+const $=id=>document.getElementById(id);
+
+function message(id,text,color){
+  $(id).textContent=text||'';
+  if(color)$(id).style.color=color;
+  else $(id).style.color='#d33';
 }
-function showLogin(){
-  loginBox('login');
+function errorText(e){
+  return e?.message||'حدث خطأ غير معروف. حاول مرة أخرى.';
 }
-function loginBox(id){
-  document.getElementById('login').style.display=id==='login'?'block':'none';
-  document.getElementById('register').style.display=id==='register'?'block':'none';
+function setLoading(btn,on,text){
+  btn.disabled=on;
+  if(on){
+    btn.dataset.old=btn.textContent;
+    btn.textContent=text;
+  }else{
+    btn.textContent=btn.dataset.old||btn.textContent;
+  }
 }
-function showMessage(id,message,color){
-  const el=document.getElementById(id);
-  el.textContent=message;
-  if(color)el.style.color=color;
+function showAuth(which){
+  $('auth').style.display='flex';
+  $('app').style.display='none';
+  $('login').classList.toggle('hidden',which!=='login');
+  $('register').classList.toggle('hidden',which!=='register');
 }
-function errorText(error){
-  return error?.message || 'حدث خطأ غير معروف. حاول مرة أخرى.';
+function showApp(){
+  $('auth').style.display='none';
+  $('app').style.display='block';
+}
+function escapeText(value){
+  return String(value??'');
+}
+function avatarElement(name){
+  const el=document.createElement('div');
+  el.className='avatar';
+  el.textContent='👤';
+  return el;
 }
 
 async function register(){
-  const name=document.getElementById('newname').value.trim();
-  const email=document.getElementById('newemail').value.trim().toLowerCase();
-  const pass=document.getElementById('newpass').value;
-  const btn=document.getElementById('regbtn');
+  const name=$('newname').value.trim();
+  const email=$('newemail').value.trim().toLowerCase();
+  const password=$('newpass').value;
+  const btn=$('regbtn');
 
-  if(!name||!email||pass.length<6){
-    showMessage('regmsg','أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل');
+  message('regmsg','');
+  if(!name||!email||password.length<6){
+    message('regmsg','أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل');
     return;
   }
-
-  btn.disabled=true;
-  btn.textContent='جارٍ إنشاء الحساب...';
-  showMessage('regmsg','');
-
+  setLoading(btn,true,'جارٍ إنشاء الحساب...');
   try{
     const {data,error}=await db.auth.signUp({
-      email,
-      password:pass,
+      email,password,
       options:{data:{full_name:name}}
     });
-
     if(error)throw error;
 
-    if(data.session){
-      showMessage('regmsg','تم إنشاء الحساب بنجاح. جارٍ فتح وصال...','green');
+    if(data.session&&data.user){
+      await ensureProfile(data.user,name);
       await openApp(data.user);
+      message('regmsg','');
     }else{
-      showMessage('regmsg','تم إنشاء الحساب. افحص بريدك الإلكتروني واضغط رابط تأكيد الحساب ثم سجّل الدخول.','green');
+      message('regmsg','تم إنشاء الحساب. افحص بريدك واضغط رابط التأكيد ثم سجّل الدخول.','green');
     }
-  }catch(error){
-    showMessage('regmsg',errorText(error));
+  }catch(e){
+    message('regmsg',errorText(e));
   }finally{
-    btn.disabled=false;
-    btn.textContent='إنشاء حساب';
+    setLoading(btn,false);
   }
 }
 
 async function login(){
-  const email=document.getElementById('email').value.trim().toLowerCase();
-  const pass=document.getElementById('password').value;
-  const btn=document.getElementById('loginbtn');
-
-  if(!email||!pass){
-    showMessage('loginmsg','أدخل البريد الإلكتروني وكلمة المرور');
+  const email=$('email').value.trim().toLowerCase();
+  const password=$('password').value;
+  const btn=$('loginbtn');
+  message('loginmsg','');
+  if(!email||!password){
+    message('loginmsg','أدخل البريد الإلكتروني وكلمة المرور');
     return;
   }
-
-  btn.disabled=true;
-  btn.textContent='جارٍ تسجيل الدخول...';
-
+  setLoading(btn,true,'جارٍ تسجيل الدخول...');
   try{
-    const {data,error}=await db.auth.signInWithPassword({
-      email,
-      password:pass
-    });
+    const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error)throw error;
+    await ensureProfile(data.user);
     await openApp(data.user);
-  }catch(error){
-    showMessage('loginmsg',errorText(error));
+  }catch(e){
+    message('loginmsg',errorText(e));
   }finally{
-    btn.disabled=false;
-    btn.textContent='تسجيل الدخول';
+    setLoading(btn,false);
   }
 }
 
+async function ensureProfile(user,name=''){
+  if(!user)return;
+  const fullName=name||user.user_metadata?.full_name||user.email||'مستخدم وصال';
+  const {error}=await db.from('profiles').upsert({
+    id:user.id,
+    full_name:fullName
+  },{onConflict:'id'});
+  if(error)console.warn('Profile:',error.message);
+}
+
 async function resetPassword(){
-  const email=document.getElementById('email').value.trim().toLowerCase();
+  const email=$('email').value.trim().toLowerCase();
   if(!email){
-    showMessage('loginmsg','اكتب بريدك الإلكتروني أولًا');
+    message('loginmsg','اكتب بريدك الإلكتروني أولًا');
     return;
   }
   try{
     const {error}=await db.auth.resetPasswordForEmail(email);
     if(error)throw error;
-    showMessage('loginmsg','تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.','green');
-  }catch(error){
-    showMessage('loginmsg',errorText(error));
+    message('loginmsg','تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.','green');
+  }catch(e){
+    message('loginmsg',errorText(e));
   }
 }
 
 async function logout(){
-  await db.auth.signOut();
+  if(!confirm('هل تريد تسجيل الخروج؟'))return;
+  const {error}=await db.auth.signOut();
+  if(error){alert(errorText(error));return;}
   currentUser=null;
   posts=[];
-  document.getElementById('app').style.display='none';
-  document.getElementById('auth').style.display='flex';
-  showLogin();
+  showAuth('login');
 }
 
 async function openApp(user){
   currentUser=user;
-  document.getElementById('auth').style.display='none';
-  document.getElementById('app').style.display='block';
-
-  let name=user.user_metadata?.full_name || user.email;
-  const {data:profile}=await db.from('profiles')
-    .select('full_name')
-    .eq('id',user.id)
-    .maybeSingle();
-
-  if(profile?.full_name)name=profile.full_name;
-
-  document.getElementById('profilename').textContent=name;
-  document.getElementById('profileemail').textContent=user.email || '';
+  showApp();
+  $('profileemail').textContent=user.email||'';
+  await ensureProfile(user);
+  await loadProfile();
   await loadPosts();
 }
 
-function go(id,btn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.menu').forEach(m=>m.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+async function loadProfile(){
+  if(!currentUser)return;
+  const {data,error}=await db.from('profiles')
+    .select('full_name')
+    .eq('id',currentUser.id)
+    .maybeSingle();
+  if(error)console.warn(error.message);
+  const name=data?.full_name||currentUser.user_metadata?.full_name||'مستخدم وصال';
+  $('profilename').textContent=name;
+  $('composeravatar').textContent='👤';
 }
 
-function loadPhoto(input){
-  const file=input.files[0];
+async function editName(){
+  const oldName=$('profilename').textContent;
+  const name=prompt('اكتب اسمك الجديد:',oldName);
+  if(name===null)return;
+  if(!name.trim()){alert('الاسم لا يمكن أن يكون فارغًا');return;}
+  try{
+    const {error}=await db.from('profiles').upsert({
+      id:currentUser.id,full_name:name.trim()
+    },{onConflict:'id'});
+    if(error)throw error;
+    const {error:authError}=await db.auth.updateUser({
+      data:{full_name:name.trim()}
+    });
+    if(authError)throw authError;
+    await loadProfile();
+    alert('تم تحديث الاسم بنجاح');
+  }catch(e){alert('تعذر تعديل الاسم: '+errorText(e));}
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(id)?.classList.add('active');
+  document.querySelectorAll('[data-page]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===id);
+  });
+  if(id==='profile')loadMyPosts();
+}
+
+async function loadPhoto(input){
+  const file=input.files?.[0];
   if(!file)return;
-
   if(!file.type.startsWith('image/')){
-    alert('اختر ملف صورة صالحًا');
-    input.value='';
-    return;
+    alert('اختر ملف صورة صالحًا');input.value='';return;
   }
-
   if(file.size>5*1024*1024){
-    alert('اختر صورة أقل من 5 ميجابايت');
-    input.value='';
-    return;
+    alert('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');input.value='';return;
   }
-
   selectedImage=file;
-  const preview=document.getElementById('preview');
-  preview.innerHTML='';
+  $('preview').innerHTML='';
   const img=document.createElement('img');
   img.className='postimg';
   img.src=URL.createObjectURL(file);
-  preview.appendChild(img);
+  $('preview').appendChild(img);
 }
 
 async function publish(){
-  const input=document.getElementById('postinput');
-  const text=input.value.trim();
-  const status=document.getElementById('poststatus');
-
-  if(!text&&!selectedImage){
-    alert('اكتب منشورًا أو اختر صورة');
-    return;
-  }
-  if(!currentUser)return;
-
+  const text=$('postinput').value.trim()+
+    ($('postdetails').value.trim()?'\n'+$('postdetails').value.trim():'');
+  const status=$('poststatus');
+  if(!text&&!selectedImage){alert('اكتب منشورًا أو اختر صورة');return;}
+  if(!currentUser){alert('سجّل الدخول أولًا');return;}
+  const btn=$('publishbtn');
+  setLoading(btn,true,'جارٍ النشر...');
   status.textContent='جارٍ نشر المنشور...';
-
   try{
     let imageUrl=null;
-
     if(selectedImage){
-      const extension=selectedImage.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
-      const path=currentUser.id+'/'+crypto.randomUUID()+'.'+extension;
-
-      const {error:uploadError}=await db.storage
-        .from('post-images')
-        .upload(path,selectedImage,{contentType:selectedImage.type,upsert:false});
-
+      const ext=(selectedImage.name.split('.').pop()||'jpg')
+        .toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+      const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+      const {error:uploadError}=await db.storage.from('post-images')
+        .upload(path,selectedImage,{
+          contentType:selectedImage.type,upsert:false
+        });
       if(uploadError)throw uploadError;
-
-      const {data}=db.storage.from('post-images').getPublicUrl(path);
-      imageUrl=data.publicUrl;
+      imageUrl=db.storage.from('post-images').getPublicUrl(path).data.publicUrl;
     }
-
     const {error}=await db.from('posts').insert({
       user_id:currentUser.id,
       content:text,
       image_url:imageUrl
     });
-
     if(error)throw error;
-
-    input.value='';
+    $('postinput').value='';
+    $('postdetails').value='';
+    $('postdetails').classList.add('hidden');
+    $('photo').value='';
+    $('preview').innerHTML='';
     selectedImage=null;
-    document.getElementById('photo').value='';
-    document.getElementById('preview').innerHTML='';
     status.textContent='تم نشر منشورك بنجاح 💙';
     await loadPosts();
-
-    setTimeout(()=>status.textContent='',3000);
-  }catch(error){
-    status.textContent='تعذر النشر: '+errorText(error);
+  }catch(e){
+    status.textContent='تعذر النشر: '+errorText(e);
+  }finally{
+    setLoading(btn,false);
   }
 }
 
-async function loadPosts(filter=''){
-  const feed=document.getElementById('feed');
+async function loadPosts(){
+  const feed=$('feed');
   feed.innerHTML='<p class="notice">جارٍ تحميل المنشورات...</p>';
-
   try{
-    const {data:postRows,error}=await db.from('posts')
-      .select('*')
-      .order('created_at',{ascending:false})
-      .limit(100);
-
+    const {data:rows,error}=await db.from('posts')
+      .select('*').order('created_at',{ascending:false}).limit(100);
     if(error)throw error;
-
-    const ids=[...new Set((postRows||[]).map(p=>p.user_id).filter(Boolean))];
-    const postIds=(postRows||[]).map(p=>p.id);
-
-    let profiles=[];
-    let likes=[];
-    let comments=[];
-
+    const list=rows||[];
+    const ids=[...new Set(list.map(p=>p.user_id).filter(Boolean))];
+    const postIds=list.map(p=>p.id);
+    let profiles=[],likes=[],comments=[];
     if(ids.length){
-      const result=await db.from('profiles').select('id,full_name').in('id',ids);
-      if(result.error)throw result.error;
-      profiles=result.data||[];
+      const r=await db.from('profiles').select('id,full_name').in('id',ids);
+      if(r.error)throw r.error;
+      profiles=r.data||[];
     }
-
     if(postIds.length){
-      const likeResult=await db.from('likes')
-        .select('post_id,user_id')
-        .in('post_id',postIds);
-      if(likeResult.error)throw likeResult.error;
-      likes=likeResult.data||[];
-
-      const commentResult=await db.from('comments')
+      const l=await db.from('likes').select('post_id,user_id').in('post_id',postIds);
+      if(l.error)throw l.error;
+      likes=l.data||[];
+      const c=await db.from('comments')
         .select('id,post_id,user_id,content,created_at')
-        .in('post_id',postIds)
-        .order('created_at',{ascending:true});
-      if(commentResult.error)throw commentResult.error;
-      comments=commentResult.data||[];
+        .in('post_id',postIds).order('created_at',{ascending:true});
+      if(c.error)throw c.error;
+      comments=c.data||[];
     }
-
-    const commentUserIds=[...new Set(comments.map(c=>c.user_id).filter(Boolean))];
-    let commentProfiles=[];
-
-    if(commentUserIds.length){
-      const result=await db.from('profiles')
-        .select('id,full_name')
-        .in('id',commentUserIds);
-      if(result.error)throw result.error;
-      commentProfiles=result.data||[];
+    const commentIds=[...new Set(comments.map(c=>c.user_id).filter(Boolean))];
+    let cp=[];
+    if(commentIds.length){
+      const r=await db.from('profiles').select('id,full_name').in('id',commentIds);
+      if(r.error)throw r.error;
+      cp=r.data||[];
     }
-
-    const profileMap=Object.fromEntries(profiles.map(p=>[p.id,p.full_name]));
-    const commentProfileMap=Object.fromEntries(commentProfiles.map(p=>[p.id,p.full_name]));
-
-    posts=(postRows||[]).map(p=>({
+    const pm=Object.fromEntries(profiles.map(p=>[p.id,p.full_name]));
+    const cm=Object.fromEntries(cp.map(p=>[p.id,p.full_name]));
+    posts=list.map(p=>({
       ...p,
-      name:profileMap[p.user_id]||'مستخدم وصال',
-      likes:likes.filter(l=>l.post_id===p.id),
-      comments:comments.filter(c=>c.post_id===p.id).map(c=>({
-        ...c,
-        name:commentProfileMap[c.user_id]||'مستخدم وصال'
+      name:pm[p.user_id]||'مستخدم وصال',
+      likes:likes.filter(x=>x.post_id===p.id),
+      comments:comments.filter(x=>x.post_id===p.id).map(x=>({
+        ...x,name:cm[x.user_id]||'مستخدم وصال'
       }))
     }));
-
-    renderPosts(filter);
-  }catch(error){
+    renderPosts($('search').value.trim());
+  }catch(e){
     feed.innerHTML='';
-    const msg=document.createElement('p');
-    msg.className='notice';
-    msg.textContent='تعذر تحميل المنشورات: '+errorText(error);
-    feed.appendChild(msg);
+    const p=document.createElement('p');
+    p.className='notice';
+    p.textContent='تعذر تحميل المنشورات: '+errorText(e);
+    feed.appendChild(p);
   }
 }
 
-async function likePost(id){
-  if(!currentUser)return;
-  const post=posts.find(p=>p.id===id);
-  if(!post)return;
+function createPostCard(p){
+  const card=document.createElement('article');
+  card.className='card';
+  const head=document.createElement('div');
+  head.className='posthead';
+  head.appendChild(avatarElement());
+  const info=document.createElement('div');
+  const name=document.createElement('b');
+  name.textContent=p.name;
+  const date=document.createElement('div');
+  date.className='small';
+  date.textContent=p.created_at?new Date(p.created_at).toLocaleString('ar-EG'):'';
+  info.append(name,date);
+  head.append(info);
+  card.append(head);
 
-  const existing=post.likes.find(l=>l.user_id===currentUser.id);
-
-  try{
-    if(existing){
-      const {error}=await db.from('likes')
-        .delete()
-        .eq('post_id',id)
-        .eq('user_id',currentUser.id);
-      if(error)throw error;
-    }else{
-      const {error}=await db.from('likes').insert({
-        post_id:id,
-        user_id:currentUser.id
-      });
-      if(error)throw error;
-    }
-    await loadPosts(document.getElementById('search').value.trim());
-  }catch(error){
-    alert('تعذر تسجيل الإعجاب: '+errorText(error));
+  if(p.content){
+    const txt=document.createElement('p');
+    txt.className='posttext';
+    txt.textContent=p.content;
+    card.append(txt);
   }
-}
-
-async function commentPost(id){
-  const input=document.getElementById('comment'+id);
-  const text=input.value.trim();
-  if(!text||!currentUser)return;
-
-  try{
-    const {error}=await db.from('comments').insert({
-      post_id:id,
-      user_id:currentUser.id,
-      content:text
-    });
-    if(error)throw error;
-
-    await loadPosts(document.getElementById('search').value.trim());
-  }catch(error){
-    alert('تعذر إرسال التعليق: '+errorText(error));
+  if(p.image_url){
+    const img=document.createElement('img');
+    img.className='postimg';
+    img.src=p.image_url;
+    img.alt='صورة المنشور';
+    img.loading='lazy';
+    card.append(img);
   }
-}
-
-function renderPosts(filter=''){
-  const feed=document.getElementById('feed');
-  feed.innerHTML='';
-
-  const filtered=posts.filter(p=>
-    (p.content||'').includes(filter)||(p.name||'').includes(filter)
-  );
-
-  if(!filtered.length){
-    const empty=document.createElement('p');
-    empty.className='notice';
-    empty.textContent=filter?'لا توجد منشورات مطابقة للبحث':'لا توجد منشورات حتى الآن. كن أول من ينشر في وصال 💙';
-    feed.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach(p=>{
-    const card=document.createElement('div');
-    card.className='card';
-
-    const head=document.createElement('div');
-    head.className='posthead';
-
-    const avatar=document.createElement('div');
-    avatar.className='avatar';
-    avatar.textContent='👤';
-
-    const name=document.createElement('b');
-    name.textContent=p.name;
-
-    head.append(avatar,name);
-    card.appendChild(head);
-
-    if(p.content){
-      const txt=document.createElement('p');
-      txt.className='posttext';
-      txt.textContent=p.content;
-      card.appendChild(txt);
-    }
-
-    if(p.image_url){
-      const img=document.createElement('img');
-      img.className='postimg';
-      img.src=p.image_url;
-      img.alt='صورة المنشور';
-      img.loading='lazy';
-      card.appendChild(img);
-    }
-
-    const actions=document.createElement('div');
-    actions.className='postactions';
-
-    const like=document.createElement('button');
-    const liked=p.likes.some(l=>l.user_id===currentUser.id);
-    like.textContent=(liked?'💙':'👍')+' إعجاب ('+p.likes.length+')';
-    like.onclick=()=>likePost(p.id);
-
-    const comment=document.createElement('button');
-    comment.textContent='💬 تعليق ('+p.comments.length+')';
-    comment.onclick=()=>document.getElementById('comment'+p.id).focus();
-
-    actions.append(like,comment);
-    card.appendChild(actions);
-
-    p.comments.forEa
+  const actions=document.createElement('div');
+  actions.className='postactions';
+  const liked=p.likes.some(x=>x.user_id===currentUser.id);
+  const like=document.creat
