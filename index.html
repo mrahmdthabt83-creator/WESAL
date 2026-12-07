@@ -831,4 +831,204 @@ db.auth.onAuthStateChange((event,session)=>{
 init();
 </script>
 </body>
+
+<style id="wesal-v2">
+.bottom-nav{display:none!important}
+body{padding-bottom:0!important}
+
+.wesal-nav{
+ position:sticky;top:62px;z-index:49;
+ display:flex;justify-content:space-around;
+ background:var(--card);border-bottom:1px solid var(--line);
+}
+.wesal-nav button{
+ flex:1;padding:10px 2px;background:transparent;
+ color:var(--muted);font-size:20px;
+ border-bottom:3px solid transparent;
+}
+.wesal-nav button.active{
+ color:var(--blue);border-color:var(--blue);
+}
+.wesal-nav small{display:block;font-size:11px;margin-top:4px}
+
+.wesal-stories{
+ display:flex;gap:10px;overflow-x:auto;
+ padding:10px 0;scrollbar-width:none;
+}
+.wesal-story{
+ position:relative;min-width:100px;height:155px;
+ border-radius:13px;overflow:hidden;
+ background:#1877f2;color:white;
+}
+.wesal-story img{
+ width:100%;height:100%;object-fit:cover;
+}
+.wesal-story b{
+ position:absolute;bottom:8px;right:6px;left:6px;
+ font-size:12px;text-shadow:0 1px 4px #000;
+}
+.wesal-story-add{
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;background:var(--soft);
+ color:var(--blue);font-size:30px;cursor:pointer;
+}
+.wesal-story-add b{position:static;text-shadow:none;color:var(--text)}
+
+.wesal-cover{
+ height:230px;border-radius:13px;overflow:hidden;
+ background:linear-gradient(120deg,#1877f2,#9bc7ff);
+}
+.wesal-cover img{width:100%;height:100%;object-fit:cover}
+
+.wesal-user-head{
+ display:flex;gap:15px;align-items:center;
+ padding:12px;flex-wrap:wrap;
+}
+.wesal-user-head img{
+ width:95px;height:95px;border-radius:50%;
+ object-fit:cover;border:4px solid var(--card);
+ margin-top:-45px;
+}
+
+.wesal-modal{
+ position:fixed;inset:0;background:#0009;z-index:9999;
+ display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.wesal-modal-content{
+ width:100%;max-width:450px;max-height:90vh;
+ overflow:auto;padding:20px;background:var(--card);
+ color:var(--text);border-radius:15px;
+}
+
+@media(max-width:760px){
+ .wesal-nav{top:55px}
+ .wesal-story{min-width:90px;height:140px}
+ .wesal-cover{height:180px}
+}
+</style>
+
+<script>
+(function(){
+'use strict';
+
+const WDB=window.supabase.createClient(
+ 'https://peojnludluhoasympfdd.supabase.co',
+ 'sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ'
+);
+
+let me=null;
+let profile=null;
+let stories=[];
+
+const $=id=>document.getElementById(id);
+
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+}[c]));
+
+function notice(t){
+ let el=$('wesalNotice');
+ if(!el){
+  el=document.createElement('div');
+  el.id='wesalNotice';
+  el.className='card';
+  document.querySelector('#appView main')?.prepend(el);
+ }
+ el.textContent=t;
+}
+
+async function loadMe(){
+ const {data,error}=await WDB.auth.getUser();
+ if(error)throw error;
+ if(!data.user)throw Error('سجل الدخول أولاً');
+
+ me=data.user;
+
+ const result=await WDB.from('profiles')
+  .select('*').eq('id',me.id).single();
+
+ if(result.error)throw result.error;
+ profile=result.data;
+ return profile;
+}
+
+function navigation(){
+ const header=document.querySelector('.top-nav');
+ if(!header||$('wesalNav'))return;
+
+ const nav=document.createElement('nav');
+ nav.id='wesalNav';
+ nav.className='wesal-nav';
+
+ nav.innerHTML=`
+ <button data-wesal-page="feed" class="active">🏠<small>الرئيسية</small></button>
+ <button data-wesal-page="people">👥<small>الأعضاء</small></button>
+ <button data-wesal-page="videos">🎬<small>الفيديوهات</small></button>
+ <button data-wesal-page="notifications">🔔<small>الإشعارات</small></button>
+ <button data-wesal-page="profile">👤<small>حسابي</small></button>
+ `;
+
+ header.after(nav);
+
+ nav.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wesal-page]');
+  if(!b)return;
+
+  nav.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+
+  if(typeof window.showPage==='function'){
+   window.showPage(b.dataset.wesalPage);
+  }
+ });
+}
+
+function storiesArea(){
+ const feed=$('feedPage');
+ if(!feed||$('wesalStoriesCard'))return;
+
+ const box=document.createElement('div');
+ box.id='wesalStoriesCard';
+ box.className='card';
+
+ box.innerHTML=`
+ <div class="section-head">
+  <h3>القصص 💙</h3>
+ </div>
+ <div class="wesal-stories" id="wesalStories">
+  <div class="wesal-story wesal-story-add" id="wesalAddStory">
+   ＋<b>أضف قصة</b>
+  </div>
+ </div>
+ <input id="wesalStoryFile" type="file"
+ accept="image/*,video/*" hidden>
+ `;
+
+ feed.prepend(box);
+
+ $('wesalAddStory').onclick=()=>{
+  $('wesalStoryFile').click();
+ };
+
+ $('wesalStoryFile').onchange=uploadStory;
+}
+
+async function uploadMedia(file,bucket){
+ if(file.size>15*1024*1024)
+  throw Error('حجم الملف أكبر من 15 ميجابايت');
+
+ const ext=(file.name.split('.').pop()||'jpg')
+  .replace(/[^a-z0-9]/gi,'');
+
+ const path=me.id+'/'+Date.now()+'.'+ext;
+
+ const {error}=await WDB.storage.from(bucket).upload(path,file);
+ if(error)throw error;
+
+ return WDB.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+</script>
+
+ body>
 </html>
