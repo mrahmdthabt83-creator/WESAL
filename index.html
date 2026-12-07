@@ -1255,5 +1255,363 @@ nav.bottom-nav {
 })();
 </script>
  
+<style>
+/* WESAL PROFILE REDESIGN */
+.wesal-profile {
+  direction: rtl;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  background: #fff;
+  color: #20232a;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.wesal-cover {
+  height: 220px;
+  position: relative;
+  background: linear-gradient(135deg,#1769db,#62b4e9,#a9d8ed);
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+}
+
+.wesal-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesal-cover-edit {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.wesal-profile-info {
+  padding: 0 18px 17px;
+  border-bottom: 7px solid #f0f2f5;
+}
+
+.wesal-profile-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  margin-top: -55px;
+  position: relative;
+}
+
+.wesal-avatar {
+  width: 116px;
+  height: 116px;
+  min-width: 116px;
+  border: 5px solid white;
+  border-radius: 50%;
+  background: #e4e6eb;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.wesal-user-name {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+
+.wesal-user-bio {
+  color: #65676b;
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+.wesal-friends-count {
+  color: #65676b;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.wesal-profile-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.wesal-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  flex: 1;
+}
+
+.wesal-btn-primary {
+  background: #1877f2;
+  color: white;
+}
+
+.wesal-btn-secondary {
+  background: #e4e6eb;
+  color: #20232a;
+}
+
+.wesal-profile-tabs {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-bottom: 1px solid #ddd;
+  padding: 0 8px;
+  scrollbar-width: none;
+}
+
+.wesal-profile-tabs button {
+  background: none;
+  border: 0;
+  padding: 16px 17px;
+  color: #65676b;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  position: relative;
+}
+
+.wesal-profile-tabs button.active {
+  color: #1877f2;
+}
+
+.wesal-profile-tabs button.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 10px;
+  left: 10px;
+  height: 3px;
+  background: #1877f2;
+  border-radius: 5px 5px 0 0;
+}
+
+.wesal-profile-content {
+  background: #f0f2f5;
+  padding: 15px;
+  min-height: 250px;
+}
+
+.wesal-profile-card {
+  background: white;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 13px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.07);
+}
+
+.wesal-profile-card h3 {
+  margin: 0 0 15px;
+  font-size: 19px;
+}
+
+.wesal-profile-detail {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.wesal-profile-empty {
+  text-align: center;
+  color: #65676b;
+  padding: 35px 10px;
+}
+
+@media(max-width:480px) {
+  .wesal-cover {height:180px;}
+  .wesal-avatar {width:100px;height:100px;min-width:100px;}
+  .wesal-profile-top {margin-top:-48px;gap:10px;}
+  .wesal-user-name {font-size:20px;}
+  .wesal-profile-info {padding-right:12px;padding-left:12px;}
+  .wesal-profile-content {padding:10px;}
+}
+</style>
+
+<div class="wesal-profile" id="wesalProfile">
+
+  <div class="wesal-cover">
+    <img id="wesalCoverImage"
+      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
+      alt="صورة الغلاف">
+    <button class="wesal-cover-edit"
+      onclick="document.getElementById('wesalCoverUpload').click()">
+      📷 تغيير الغلاف
+    </button>
+    <input type="file" id="wesalCoverUpload" accept="image/*" hidden>
+  </div>
+
+  <div class="wesal-profile-info">
+
+    <div class="wesal-profile-top">
+      <img class="wesal-avatar" id="wesalAvatar"
+        src="https://ui-avatars.com/api/?name=WESAL&background=1877f2&color=fff&size=256"
+        alt="الصورة الشخصية"
+        onclick="document.getElementById('wesalAvatarUpload').click()">
+
+      <div>
+        <h2 class="wesal-user-name" id="wesalUserName">اسم المستخدم</h2>
+        <div class="wesal-friends-count">
+          <span id="wesalFriends">0</span> صديق ·
+          <span id="wesalFollowers">0</span> متابع
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="wesalAvatarUpload" accept="image/*" hidden>
+
+    <div class="wesal-user-bio" id="wesalBio">
+      مرحباً بك في ملفي الشخصي على وصال 💙
+    </div>
+
+    <div class="wesal-profile-actions">
+      <button class="wesal-btn wesal-btn-primary"
+        id="wesalEditProfile">✏️ تعديل الملف الشخصي</button>
+      <button class="wesal-btn wesal-btn-secondary"
+        id="wesalShareProfile">مشاركة الملف ↗</button>
+    </div>
+  </div>
+
+  <div class="wesal-profile-tabs">
+    <button class="active" data-section="posts">المنشورات</button>
+    <button data-section="about">حول</button>
+    <button data-section="photos">الصور</button>
+    <button data-section="videos">الفيديوهات</button>
+    <button data-section="friends">الأصدقاء</button>
+  </div>
+
+  <div class="wesal-profile-content">
+
+    <div class="wesal-profile-section" id="wesalSection-posts">
+      <div class="wesal-profile-card">
+        <h3>المنشورات</h3>
+        <div class="wesal-profile-empty">
+          ستظهر منشورات المستخدم هنا
+        </div>
+      </div>
+    </div>
+
+    <div class="wesal-profile-section" id="wesalSection-about" hidden>
+      <div class="wesal-profile-card">
+        <h3>المعلومات الشخصية</h3>
+        <div class="wesal-profile-detail">👤 نبذة عن المستخدم</div>
+        <div class="wesal-profile-detail">📍 المدينة</div>
+        <div class="wesal-profile-detail">📅 تاريخ الانضمام</div>
+        <div class="wesal-profile-detail">🌐 الموقع الإلكتروني</div>
+      </div>
+    </div>
+
+    <div class="wesal-profile-section" id="wesalSection-photos" hidden>
+      <div class="wesal-profile-card">
+        <h3>الصور</h3>
+        <div class="wesal-profile-empty">لا توجد صور للعرض حالياً</div>
+      </div>
+    </div>
+
+    <div class="wesal-profile-section" id="wesalSection-videos" hidden>
+      <div class="wesal-profile-card">
+        <h3>الفيديوهات</h3>
+        <div class="wesal-profile-empty">لا توجد فيديوهات للعرض حالياً</div>
+      </div>
+    </div>
+
+    <div class="wesal-profile-section" id="wesalSection-friends" hidden>
+      <div class="wesal-profile-card">
+        <h3>الأصدقاء</h3>
+        <div class="wesal-profile-empty">ستظهر قائمة الأصدقاء هنا</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const root = document.getElementById('wesalProfile');
+  if(!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
+
+  root.querySelectorAll('.wesal-profile-tabs button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      root.querySelectorAll('.wesal-profile-tabs button')
+        .forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+
+      root.querySelectorAll('.wesal-profile-section')
+        .forEach(s=>s.hidden=true);
+
+      const section = root.querySelector(
+        '#wesalSection-'+btn.dataset.section
+      );
+      if(section) section.hidden=false;
+    });
+  });
+
+  function previewImage(input, target) {
+    input.addEventListener('change',()=>{
+      const file=input.files && input.files[0];
+      if(!file || !file.type.startsWith('image/')) return;
+      if(file.size > 5*1024*1024) {
+        alert('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');
+        input.value='';
+        return;
+      }
+      const reader=new FileReader();
+      reader.onload=()=>target.src=reader.result;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  previewImage(
+    document.getElementById('wesalAvatarUpload'),
+    document.getElementById('wesalAvatar')
+  );
+
+  previewImage(
+    document.getElementById('wesalCoverUpload'),
+    document.getElementById('wesalCoverImage')
+  );
+
+  document.getElementById('wesalEditProfile')
+    .addEventListener('click',()=>{
+      document.dispatchEvent(new CustomEvent('wesal:edit-profile'));
+      alert('سيتم ربط تعديل البيانات بنظام حساب المستخدم');
+    });
+
+  document.getElementById('wesalShareProfile')
+    .addEventListener('click',async()=>{
+      if(navigator.share){
+        try {
+          await navigator.share({
+            title:'ملفي الشخصي على وصال',
+            url:location.href
+          });
+        } catch(e){}
+      } else {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          alert('تم نسخ رابط الصفحة');
+        } catch(e) {
+          alert('تعذر نسخ الرابط');
+        }
+      }
+    });
+})();
+</script>
+ 
  body>
 </html>
