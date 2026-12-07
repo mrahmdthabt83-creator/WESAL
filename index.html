@@ -1,126 +1,424 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1877f2">
-<title>وصال | WESAL</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b68"><title>وصال | WESAL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#1877f2;--bg:#f0f2f5;--card:#fff;--text:#1c1e21;--muted:#65676b;--line:#e4e6eb;--soft:#f0f2f5;--shadow:0 1px 3px #00000012;--radius:13px}
-body.dark{--bg:#18191a;--card:#242526;--text:#e4e6eb;--muted:#b0b3b8;--line:#3e4042;--soft:#3a3b3c;--shadow:0 1px 3px #0005}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}img{max-width:100%}
-.top-nav{height:62px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 4%;box-shadow:var(--shadow);position:sticky;top:0;z-index:50;gap:15px}
-.logo{font-size:29px;font-weight:900;color:var(--blue)}.search-wrap{flex:1;max-width:430px}.search{width:100%;background:var(--soft);border:0;border-radius:25px;padding:12px 18px;color:var(--text);outline:none}.nav-actions{display:flex;gap:9px}.nav-btn{width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--text);font-size:19px}
-.wesal-nav{position:sticky;top:62px;z-index:49;display:flex;justify-content:space-around;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-.wesal-nav button{flex:1;min-width:0;padding:9px 2px 7px;background:transparent;color:var(--muted);font-size:21px;border-bottom:3px solid transparent}.wesal-nav button.active{color:var(--blue);border-color:var(--blue)}.wesal-nav small{display:block;font-size:11px;margin-top:3px}
-.layout{width:100%;max-width:1400px;margin:20px auto;display:grid;grid-template-columns:250px minmax(0,650px) 250px;justify-content:center;gap:22px;padding:0 15px}.side{position:sticky;top:130px;height:max-content}
-.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}.menu-item{display:flex;align-items:center;gap:13px;padding:13px;border-radius:10px;cursor:pointer;font-weight:bold;color:var(--text);margin:3px 0}.menu-item:hover,.menu-item.active{background:#e7f3ff;color:var(--blue)}body.dark .menu-item:hover,body.dark .menu-item.active{background:#263b55;color:#78aef8}.menu-icon{font-size:22px;width:27px;text-align:center}
-.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:var(--soft);border:1px solid var(--line);flex-shrink:0}
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}.auth-box{width:100%;max-width:420px;background:var(--card);padding:26px;border-radius:16px;box-shadow:var(--shadow)}.auth-box h1{text-align:center;color:var(--blue);font-size:38px}.auth-box p{text-align:center;color:var(--muted)}.auth-tabs{display:flex;gap:8px;margin:20px 0}.auth-tabs button{flex:1;padding:12px;border-radius:9px;background:var(--soft);color:var(--text)}.auth-tabs
- button.active{background:#e7f3ff;color:var(--blue);font-weight:bold}
-.field{width:100%;padding:13px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none}.field:focus{border-color:var(--blue)}.primary{background:var(--blue);color:white;padding:12px 18px;border-radius:9px;font-weight:bold}.secondary{background:var(--soft);color:var(--text);padding:11px 15px;border-radius:9px;font-weight:bold}.danger{background:#ffebe9;color:#d93025}.primary:disabled{opacity:.6}
-.message{padding:11px;border-radius:9px;margin:10px 0;font-size:14px}.error{background:#ffebe9;color:#b42318}.success{background:#e6f4ea;color:#137333}.muted{color:var(--muted);font-size:13px}.page-title{font-size:22px;margin:0 0 16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.create-head{display:flex;align-items:center;gap:11px}.create-head input{flex:1;min-width:0;border:0;border-radius:25px;background:var(--soft);padding:13px;color:var(--text);outline:none}.create-tools{display:flex;gap:7px;border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.create-tools label,.create-tools button{flex:1;text-align:center;padding:10px 3px;border-radius:8px;background:var(--soft);color:var(--muted);font-weight:bold;font-size:13px}
-.stories{display:flex;gap:10px;overflow-x:auto;padding:3px 1px 12px;scrollbar-width:none}.story{min-width:105px;height:155px;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(145deg,#1877f2,#91c4ff);display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;text-align:center}.story span{position:absolute;bottom:10px;right:7px;left:7px;text-shadow:0 1px 4px #000}.story-add{font-size:32px;background:var(--soft);color:var(--blue)}
-.post-head{display:flex;align-items:center;gap:11px}.post-name{font-weight:bold;cursor:pointer}.post-name:hover{color:var(--blue)}.post-content{white-space:pre-wrap;line-height:1.8;margin:15px 0;overflow-wrap:anywhere}.post-media{display:block;width:100%;max-height:550px;object-fit:contain;border-radius:9px;background:#111}.post-stats{display:flex;justify-content:space-between;padding:12px 2px;color:var(--muted);font-size:13px}.post-actions{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:8px}.post-actions button{flex:1;background:transparent;color:var(--muted);padding:11px 2px;border-radius:8px;font-weight:bold}.post-actions button.liked{color:var(--blue)}.comment{background:var(--soft);padding:10px 13px;border-radius:15px;margin:8px 0;font-size:14px;overflow-wrap:anywhere}.comment-form{display:flex;gap:7px;margin-top:12px}.comment-form input{flex:1;min-width:0;border-radius:25px}.empty{text-align:center;color:var(--muted);padding:35px 12px}
-.people-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.people-item:last-child{border:0}.person-info{flex:1;min-width:0}.setting-row{padding:15px 5px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.switch{width:48px;height:26px;border-radius:20px;background:#aaa;position:relative;cursor:pointer}.switch:after{content:"";width:20px;height:20px;border-radius:50%;background:white;position:absolute;top:3px;right:3px;transition:.2s}.switch.on{background:var(--blue)}.switch.on:after{right:25px}
-.profile-shell{background:var(--card);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px}.profile-cover{height:250px;position:relative;background:linear-gradient(120deg,#1769db,#9bc7ff);overflow:hidden}.profile-cover img{width:100%;height:100%;object-fit:cover}.profile-head{padding:0 22px 18px;border-bottom:1px solid var(--line)}.profile-main{display:flex;align-items:flex-end;gap:16px;margin-top:-58px;position:relative;flex-wrap:wrap}.profile-avatar{width:132px;height:132px;border-radius:50%;border:5px solid var(--card);object-fit:cover;background:var(--soft)}.profile-identity{padding-bottom:8px;flex:1;min-width:180px}.profile-identity h1{font-size:25px;margin:0 0 6px}.profile-bio{color:var(--muted);line-height:1.7;margin:10px 0 0}.profile-actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.profile-tabs{display:flex;overflow-x:auto;white-space:nowrap;padding:0
-   10px;scrollbar-width:none}.profile-tabs button{background:transparent;color:var(--muted);font-weight:bold;padding:16px 18px;border-bottom:3px solid transparent}.profile-tabs button.active{color:var(--blue);border-color:var(--blue)}.profile-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.profile-panel{background:var(--card);border-radius:12px;padding:17px;box-shadow:var(--shadow)}.profile-panel h3{margin:0 0 14px}.profile-detail{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}.profile-detail:last-child{border:0}.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}.cover-edit{position:absolute;bottom:12px;left:12px;background:#ffffffed;color:#222;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:bold}
-@media(max-width:1050px){.layout{grid-template-columns:210px minmax(0,650px)}.right-side{display:none}}
-@media(max-width:760px){.top-nav{height:55px;padding:0 11px;gap:9px}.logo{font-size:24px}.search-wrap{max-width:none}.search{padding:10px 13px;font-size:13px}.nav-btn{width:37px;height:37px;font-size:17px}.wesal-nav{top:55px}.layout{display:block;max-width:650px;margin:10px auto;padding:0 8px}.side{display:none}.right-side{display:none}.card{padding:13px;border-radius:11px;margin-bottom:10px}.story{min-width:94px;height:140px}.profile-cover{height:185px}.profile-avatar{width:105px;height:105px}.profile-main{margin-top:-48px;gap:10px}.profile-identity h1{font-size:21px}.post-media{max-height:430px}body{padding-bottom:12px}}
-@media(max-width:380px){.logo{font-size:21px}.nav-actions{gap:5px}.nav-btn{width:34px;height:34px}.post-actions button{font-size:12px}.profile-tabs button{padding:14px 13px}}
-</style>
-</head>
+:root{--brand:#1769aa;--brand2:#123d68;--bg:#f2f5f9;--card:#fff;--ink:#182433;--muted:#718096;--line:#e2e8f0;--soft:#edf3f8;--danger:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Tahoma,sans-serif}body.dark{--bg:#111923;--card:#1c2938;--ink:#edf4fb;--muted:#a9b8c8;--line:#344456;--soft:#29394b}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.hide{display:none!important}.top{height:62px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;position:sticky;top:0;z-index:10}.brand{font-size:27px;font-weight:900;color:var(--brand);margin-inline-start:4px}.hamb{order:10;font-size:25px;background:var(--soft);color:var(--ink);width:42px;height:42px;border-radius:12px}.search{flex:1;max-width:520px;border:0;background:var(--soft);border-radius:24px;padding:12px 16px;color:var(--ink);outline:none}.top-spacer{flex:1}.iconbtn{background:var(--soft);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px}
+.shell{max-width:1050px;margin:22px auto;padding:0 14px}.panel,.post,.auth{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #102b4610}.auth{max-width:430px;margin:8vh auto;padding:26px}.auth h1{text-align:center;color:var(--brand);font-size:38px}.muted{color:var(--muted);font-size:13px}.field{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:6px 0;outline:none}.btn{padding:11px 16px;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:bold}.primary{background:var(--brand);color:white}.danger{background:#fdecea;color:var(--danger)}.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--soft);border:1px solid var(--line)}.avatar.big{width:116px;height:116px;border:4px solid var(--card)}.drawer{position:fixed;inset:0;z-index:30;background:#0007;display:flex}.drawerbox{width:min(330px,86vw);height:100%;background:var(--card);padding:18px;overflow:auto}.drawerhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.menu{display:flex;align-items:center;gap:13px;width:100%;text-align:right;padding:14px;border-radius:11px;background:transparent;color:var(--ink);font-weight:bold}.menu:hover{background:var(--soft)}.menu i{font-style:normal;font-size:20px;width:26px}
+.pages{display:flex;gap:7px;overflow:auto;margin-bottom:14px}.pages button{white-space:nowrap}.storyrail{display:flex;gap:9px;overflow:auto}.story{min-width:90px;height:125px;border-radius:12px;background:linear-gradient(145deg,#1b6eb3,#8cc6ed);color:white;display:grid;place-items:center;overflow:hidden}.story img{width:100%;height:100%;object-fit:cover}.posthead{display:flex;align-items:center;gap:10px}.postbody{white-space:pre-wrap;line-height:1.8;margin:13px 0}.media{width:100%;max-height:520px;object-fit:contain;border-radius:12px;background:#0b1520}.actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.actions button{flex:1;background:var(--soft);padding:10px 4px;border-radius:9px;color:var(--ink)}.profile-cover{height:220px;background:linear-gradient(120deg,#173b68,#6bb1df);border-radius:15px 15px 0 0;overflow:hidden}.profile-cover img{width:100%;height:100%;object-fit:cover}.profile-info{padding:0 20px 18px;background:var(--card);border-radius:0 0 15px 15px}.profileline{display:flex;align-items:end;gap:15px;margin-top:-55px;flex-wrap:wrap}.stats{display:flex;gap:20px;flex-wrap:wrap;margin:13px 0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.label{display:block;margin-top:10px;font-size:13px;color:var(--muted)}.notice{padding:12px;border-radius:10px;margin:10px 0;background:var(--soft)}.err{color:#b42318;background:#ffefed}.ok{color:#187044;background:#e9f8ef}
+@media(max-width:600px){.top{height:56px;padding:0 9px;gap:8px}.brand{font-size:23px}.shell{margin:12px auto;padding:0 8px}.panel,.post{padding:13px}.profile-cover{height:160px}.avatar.big{width:94px;height:94px}.grid{gap:3px}}
+</style></head>
 <body>
-<section id="authView" class="auth-wrap"><div class="auth-box">
-<h1>وصال</h1><p>منصة تجمعنا وتقرب المسافات</p>
-<div class="auth-tabs"><button id="loginTab" class="active" type="button">تسجيل الدخول</button><button id="signupTab" type="button">إنشاء حساب</button></div>
-<div id="authMessage"></div>
-<form id="loginForm"><input id="loginIdentity" class="field" placeholder="البريد الإلكتروني أو رقم الهاتف" required><input id="loginPassword" class="field" type="password" placeholder="كلمة المرور" required><button id="loginBtn" class="primary" style="width:100%;margin-top:10px">تسجيل الدخول</button></form>
-<form id="signupForm" class="hidden"><input id="signupName" class="field" placeholder="الاسم الكامل" required><input id="signupUsername" class="field" placeholder="اسم المستخدم بالإنجليزية" required><input id="signupIdentity" class="field" placeholder="البريد الإلكتروني أو رقم الهاتف" required><input id="signupPassword" class="field" type="password" minlength="6" placeholder="كلمة المرور" required><button id="signupBtn" class="primary" style="width:100%;margin-top:10px">إنشاء الحساب</button></form>
-</div></section>
-<section id="appView" class="hidden">
-<header class="top-nav"><div class="logo">وصال</div><div class="search-wrap"><input id="searchInput" class="search" placeholder="ابحث في وصال..."></div><div class="nav-actions"><button class="nav-btn" data-page="notifications" title="الإشعارات">🔔</button><button class="nav-btn" data-page="settings" title="الإعدادات">⚙️</button></div></header>
-<nav class="wesal-nav" id="mainNav">
-<button data-page="feed" class="active">🏠<small>الرئيسية</small></button><button data-page="people">👥<small>الأعضاء</small></button><button data-page="videos">🎬<small>الفيديوهات</small></button><button data-page="notifications">🔔<small>الإشعارات</small></button><button data-page="profile">👤<small>حسابي</small></button>
-</nav>
-<div class="layout">
-<aside class="side"><div class="card">
-<div class="menu-item" data-page="profile"><span class="menu-icon">👤</span>ملفي الشخصي</div><div class="menu-item active" data-page="feed"><span class="menu-icon">🏠</span>الرئيسية</div><div class="menu-item" data-page="people"><span class="menu-icon">👥</span>الأعضاء</div><div class="menu-item" data-page="videos"><span class="menu-icon">🎬</span>الفيديوهات</div><div class="menu-item" data-page="notifications"><span class="menu-icon">🔔</span>الإشعارات</div><div class="menu-item" data-page="settings"><span class="menu-icon">⚙️</span>الإعدادات</div><div class="menu-item" id="sideLogout"><span class="menu-icon">↪️</span>تسجيل الخروج</div>
-</div></aside>
-<main><div id="appMessage"></div>
+<section id="authScreen" class="auth">
+<h1>وصال</h1><p class="muted" style="text-align:center">منصة تجمعنا وتقرب المسافات</p>
+<div class="pages"><button class="btn primary" id="loginTab">تسجيل الدخول</button><button class="btn" id="registerTab">إنشاء حساب</button></div>
+<div id="authMsg"></div>
+<form id="loginForm"><input class="field" id="loginEmail" type="email" placeholder="البريد الإلكتروني" required><input class="field" id="loginPass" type="password" placeholder="كلمة المرور" required><button class="btn primary" style="width:100%">دخول</button></form>
+<form id="registerForm" class="hide"><input class="field" id="regName" placeholder="الاسم الكامل" required><input class="field" id="regUser" placeholder="اسم المستخدم بالإنجليزية" required pattern="[A-Za-z0-9_]{3,24}"><input class="field" id="regEmail" type="email" placeholder="البريد الإلكتروني" required><input class="field" id="regPass" type="password" minlength="8" placeholder="كلمة المرور (8 أحرف على الأقل)" required><button class="btn primary" style="width:100%">إنشاء الحساب</button></form>
+<p class="muted">يتطلب تشغيل المنصة إعداد مشروع Supabase وتنفيذ ملف قاعدة البيانات المرفق.</p></section>
+<div id="app" class="hide">
+<header class="top"><button class="hamb" id="openMenu" aria-label="القائمة">☰</button><div class="brand">وصال</div><input id="search" class="search" placeholder="ابحث في وصال"><div class="top-spacer"></div><button class="iconbtn" data-page="notifications">♧</button><button class="iconbtn" data-page="profile">●</button></header>
+<div class="shell"><nav class="pages"><button class="btn primary" data-page="feed">الرئيسية</button><button class="btn" data-page="explore">اكتشف</button><button class="btn" data-page="messages">الرسائل</button><button class="btn" data-page="profile">ملفي الشخصي</button></nav>
+<div id="flash"></div>
 <section id="feedPage">
-<div class="card"><div class="section-head"><h3 style="margin:0">القصص</h3><span class="muted">وصال</span></div><div class="stories"><div class="story story-add" id="addStory">＋<span>أضف قصة</span></div><div class="story">🌟<span>لحظاتنا الجميلة</span></div><div class="story">💙<span>أصدقاء وصال</span></div><div class="story">🌍<span>عالم وصال</span></div></div><p class="muted" style="margin:0">ميزة القصص التفاعلية قيد التجهيز.</p></div>
-<div class="card"><div class="create-head"><img id="composerAvatar" class="avatar" alt=""><input id="postContent" placeholder="بم تفكر؟ شارك أصدقاءك..."></div><textarea id="postLongContent" class="field hidden" rows="3" placeholder="اكتب تفاصيل منشورك..."></textarea><input id="postImage" type="file" class="field hidden" accept="image/*,video/*"><div id="selectedFile" class="muted"></div><div class="create-tools"><label for="postImage">🖼️ صورة / فيديو</label><button id="expandPost" type="button">✍️ كتابة</button><button id="publishBtn" type="button" style="color:var(--blue)">نشر</button></div></div><div id="feedList"></div>
-</section>
-<section id="profilePage" class="hidden"><div id="profileContent"></div></section>
-<section id="peoplePage" class="hidden"><div class="card"><h2 class="page-title">الأعضاء</h2><input id="peopleSearch" class="field" placeholder="ابحث عن عضو بالاسم أو المستخدم..."><div id="peopleList"></div></div></section>
-<section id="videosPage" class="hidden"><div class="card"><h2 class="page-title">الفيديوهات</h2><p class="muted">فيديوهات منشورة على وصال</p></div><div id="videosList"></div></section>
-<section id="notificationsPage" class="hidden"><div class="card"><h2 class="page-title">الإشعارات</h2><div class="empty">لا توجد إشعارات مرتبطة بحسابك حاليًا.</div></div></section>   
- class="page-title">الإعدادات والخصوصية</h2><h3>الحساب الشخصي</h3><label>الاسم الكامل</label><input id="editName" class="field"><label>اسم المستخدم</label><input id="editUsername" class="field"><label>نبذة عنك</label><textarea id="editBio" class="field" rows="3"></textarea><label>الصورة الشخصية</label><input id="avatarFile" class="field" type="file" accept="image/*"><label>صورة الغلاف</label><input id="coverFile" class="field" type="file" accept="image/*"><button id="saveProfileBtn" class="primary" style="width:100%">حفظ التعديلات</button></div>
-<div class="card"><h3>تفضيلات العرض</h3><div class="setting-row"><div><b>الوضع الداكن</b><div class="muted">تغيير ألوان التطبيق</div></div><div id="darkSwitch" class="switch" role="switch" tabindex="0"></div></div></div>
-<div class="card"><h3>الأمان والحساب</h3><div class="setting-row"><span>البريد أو الهاتف المسجل</span><span class="muted" id="accountIdentity"></span></div><div class="setting-row"><span>معرّف الحساب</span><span class="muted" id="accountId"></span></div><button id="logoutBtn" class="secondary danger" style="width:100%;margin-top:12px">تسجيل الخروج</button></div>
-</section>
-</main>
-<aside class="side right-side"><div class="card"><h3>مرحبًا بك في وصال 💙</h3><p class="muted">منصة تجمعنا وتقرب المسافات. شارك لحظاتك وتواصل مع الآخرين.</p></div><div class="card"><h3>اختصارات</h3><div class="menu-item" data-page="people">👥 اكتشف الأعضاء</div><div class="menu-item" data-page="profile">👤 ملفي الشخصي</div><div class="menu-item" data-page="settings">⚙️ إعدادات الحساب</div></div></aside>
-</div></section>
+<div class="panel"><div class="row"><b>القصص</b><span class="grow"></span><button class="btn" id="addStory">＋ إضافة قصة</button></div><div id="stories" class="storyrail" style="margin-top:12px"></div><input id="storyFile" class="hide" type="file" accept="image/*,video/*"></div>
+<div class="panel"><textarea id="postText" class="field" rows="3" placeholder="بم تفكر؟"></textarea><div class="row"><input id="postFile" type="file" accept="image/*,video/*" class="field"><button class="btn primary" id="publish">نشر</button></div></div>
+<div id="feed"></div></section>
+<section id="profilePage" class="hide"><div id="profile"></div></section>
+<section id="editPage" class="hide"><div class="panel"><h2>تعديل الملف الشخصي</h2>
+<label class="label">الاسم الكامل</label><input id="eName" class="field">
+<label class="label">اسم المستخدم</label><input id="eUsername" class="field">
+<label class="label">تاريخ الميلاد</label><input id="eBirth" class="field" type="date">
+<label class="label">النوع (اختياري)</label><select id="eGender" class="field"><option value="">عدم التحديد</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select>
+<label class="label">نبذة تعريفية</label><textarea id="eBio" class="field" rows="3"></textarea>
+<label class="label">المدينة</label><input id="eCity" class="field">
+<label class="label">الدولة</label><input id="eCountry" class="field">
+<label class="label">الموقع الإلكتروني</label><input id="eWebsite" class="field" type="url">
+<label class="label">الصورة الشخصية</label><input id="eAvatar" class="field" type="file" accept="image/*">
+<label class="label">صورة الغلاف</label><input id="eCover" class="field" type="file" accept="image/*">
+<button class="btn primary" id="saveProfile">حفظ التعديلات</button></div></section>
+<section id="settingsPage" class="hide"><div class="panel"><h2>الإعدادات والخصوصية</h2>
+<label class="label">خصوصية الحساب</label><select id="sPrivate" class="field"><option value="false">حساب عام</option><option value="true">حساب خاص</option></select>
+<label class="label">إظهار تاريخ الميلاد</label><select id="sBirth" class="field"><option value="false">أنا فقط</option><option value="true">ظاهر في الملف الشخصي</option></select>
+<label class="label">المظهر</label><button id="theme" class="btn">تبديل الوضع الليلي</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<div class="muted">البريد: <span id="accountEmail"></span></div><div class="muted">معرّف الحساب: <span id="accountId"></span></div>
+<button id="logout" class="btn danger" style="margin-top:18px">تسجيل الخروج</button></div></section>
+<section id="explorePage" class="hide"><div class="panel"><h2>اكتشف الأعضاء</h2><div id="members"></div></div></section>
+<section id="messagesPage" class="hide"><div class="panel"><h2>الرسائل</h2><p class="muted">واجهة المحادثات ستظهر هنا بعد اختيار عضو وبدء محادثة.</p><div id="conversations"></div></div></section>
+<section id="notificationsPage" class="hide"><div class="panel"><h2>الإشعارات</h2><div id="notifications"></div></div></section>
+</div></div>
+<div id="drawer" class="drawer hide"><div class="drawerbox"><div class="drawerhead"><b style="color:var(--brand);font-size:23px">وصال</b><button class="btn" id="closeMenu">✕</button></div>
+<div id="drawerIdentity" class="row" style="margin-bottom:15px"></div>
+<button class="menu" data-page="profile"><i>👤</i>الملف الشخصي</button><button class="menu" data-page="edit"><i>✏️</i>تعديل الملف الشخصي</button><button class="menu" data-page="feed"><i>🏠</i>الرئيسية</button><button class="menu" data-page="explore"><i>👥</i>اكتشف الأعضاء</button><button class="menu" data-page="messages"><i>✉️</i>الرسائل</button><button class="menu" data-page="notifications"><i>🔔</i>الإشعارات</button><button class="menu" data-page="settings"><i>⚙️</i>الإعدادات والخصوصية</button><button class="menu" id="drawerLogout"><i>↪</i>تسجيل الخروج</button></div><div class="grow" id="drawerBackdrop"></div></div>
 <script>
-const SUPABASE_URL='https://peojnludluhoasympfdd.supabase.co';
-const SUPABASE_KEY='sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const POSTS='post-media',AVATARS='avatars';
-const state={user:null,profile:null,page:'feed',profileId:null,search:'',posts:[],profilePosts:[]};
+/* ضع بيانات مشروعك من Supabase > Project Settings > API */
+const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function msg(id,text,type='error'){const el=$(id);if(el)el.innerHTML=text?`<div class="message ${type}">${esc(text)}</div>`:''}
-function busy(btn,v){if(btn)btn.disabled=v}
-function showAuth(){$('authView').classList.remove('hidden');$('appView').classList.add('hidden')}
-function showApp(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden')}
-function identity(value){value=value.trim();if(value.includes('@'))return {email:value};let phone=value.replace(/[^\d+]/g,'');if(/^01[0125]\d{8}$/.test(phone))phone='+2'+phone;else if(/^20\d{10}$/.test(phone))phone='+'+phone;if(/^\+201[0125]\d{8}$/.test(phone))return {phone};return null}
-function switchAuth(tab){const login=tab==='login';$('loginForm').classList.toggle('hidden',!login);$('signupForm').classList.toggle('hidden',login);$('loginTab').classList.toggle('active',login);$('signupTab').classList.toggle('active',!login);msg('authMessage','')}
-$('loginTab').onclick=()=>switchAuth('login');$('signupTab').onclick=()=>switchAuth('signup');
-async function ensureProfile(user,fullName='',username=''){
- const {data,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error)throw error;if(data){state.profile=data;return data}
- const name=fullName||user.user_metadata?.full_name||'مستخدم وصال';const uname=username||user.user_metadata?.username||('user_'+user.id.slice(0,8));
- const {data:created,error:e}=await db.from('profiles').upsert({id:user.id,full_name:name,username:uname,bio:''}).select().single();if(e)throw e;state.profile=created;return created
-}
-async function login(e){e.preventDefault();const btn=$('loginBtn');busy(btn,true);msg('authMessage','');try{const id=identity($('loginIdentity').value);if(!id)throw Error('أدخل بريدًا إلكترونيًا أو رقم هاتف مصريًا صحيحًا');const {data,error}=await db.auth.signInWithPassword({...id,password:$('loginPassword').value});if(error)throw error;state.user=data.user;await startApp()}catch(e){msg('authMessage',e.message)}finally{busy(btn,false)}}
-async function signup(e){e.preventDefault();const btn=$('signupBtn');busy(btn,true);msg('authMessage','');try{const name=$('signupName').value.trim(),username=$('signupUsername').value.trim().toLowerCase(),id=identity($('signupIdentity').value),password=$('signupPassword').value;if(!name)throw Error('اكتب اسمك الكامل');if(!/^[a-z0-9_]{3,24}$/.test(username))throw Error('اسم المستخدم يجب أن يكون 3 إلى 24 حرفًا إنجليزيًا أو رقمًا');if(!id)throw Error('أدخل بريدًا إلكترونيًا أو رقم هاتف صحيحًا');if(password.length<6)throw Error('كلمة المرور يجب ألا تقل عن 6 أحرف');const {data,error}=await db.auth.signUp({...id,password,options:{data:{full_name:name,username}}});if(error)throw
- error;if(data.user&&data.session){state.user=data.user;await ensureProfile(data.user,name,username);await startApp()}else{msg('authMessage','تم إنشاء الطلب. أكمل تأكيد الحساب ثم سجّل الدخول.','success');switchAuth('login')}}catch(e){msg('authMessage',e.message)}finally{busy(btn,false)}}
-$('loginForm').addEventListener('submit',login);$('signupForm').addEventListener('submit',signup);
-async function startApp(){if(!state.user)return;try{await ensureProfile(state.user);showApp();applyTheme();updateComposer();await loadFeed();showPage('feed')}catch(e){showApp();msg('appMessage','تعذر تحميل الحساب: '+e.message)}}
-function updateComposer(){const avatar=state.profile?.avatar_url;$('composerAvatar').src=avatar||'';$('composerAvatar').style.display=avatar?'block':'none'}
-function showPage(page){state.page=page;['feed','profile','people','videos','notifications','settings'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='feed')loadFeed();if(page==='people')loadPeople();if(page==='profile')openProfile(state.user.id);if(page==='settings')fillSettings();if(page==='videos')loadVideos()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
-async function loadFeed(){const box=$('feedList');box.innerHTML='<div class="card empty">جار تحميل المنشورات...</div>';let q=db.from('posts').select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)').order('created_at',{ascending:false}).limit(50);if(state.search)q=q.ilike('content','%'+state.search+'%');const {data,error}=await q;if(error){box.innerHTML=`<div class="card empty">${esc(error.message)}</div>`;return}state.posts=data||[];if(!state.posts.length){box.innerHTML='<div class="card empty">لا توجد منشورات حتى الآن. كن أول من ينشر!</div>';return}await renderPostList(box,state.posts)}
-async function renderPostList(box,posts){const ids=posts.map(p=>p.id);if(!ids.length){box.innerHTML='<div class="card empty">لا توجد منشورات حتى الآن</div>';return}const [lr,cr]=await Promise.all([db.from('likes').select('post_id,user_id').in('post_id',ids),db.from('comments').select('id,post_id,user_id,content,created_at,profiles(full_name,username)').in('post_id',ids).order('created_at',{ascending:true})]);const likes=lr.data||[],comments=cr.data||[];box.innerHTML=posts.map(p=>renderPost(p,likes.filter(x=>x.post_id===p.id),comments.filter(x=>x.post_id===p.id))).join('')}
-function renderPost(post,likes=[],comments=[]){const p=post.profiles||{},liked=likes.some(x=>x.user_id===state.user.id),media=post.image_url||'';let mediaHTML='';if(media){if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(media))mediaHTML=`<video class="post-media" controls playsinline src="${esc(media)}"></video>`;else mediaHTML=`<img class="post-media" loading="lazy" src="${esc(media)}" alt="منشور">`}const own=post.user_id===state.user.id;return `<article class="card" data-post="${esc(post.id)}"><div class="post-head"><img class="avatar" src="${esc(p.avatar_url||'')}" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><div class="post-name" data-open-profile="${esc(post.user_id)}">${esc(p.full_name||'مستخدم وصال')}</div><div class="muted">@${esc(p.username||'user')} · ${new Date(post.created_at).toLocaleString('ar-EG')}</div></div>${own?`<button class="secondary" data-action="delete" data-id="${esc(post.id)}">🗑️</button>`:''}</div>${post.content?`<div class="post-content">${esc(post.content)}</div>`:''}${mediaHTML}<div class="post-stats"><span>👍 ${likes.length} إعجاب</span><span>${comments.length} تعليق</span></div><div class="post-actions"><button class="${liked?'liked':''}" data-action="like" data-id="${esc(post.id)}">${liked?'❤️ أعجبني':'👍 إعجاب'}</button><button data-action="focus" data-id="${esc(post.id)}">💬 تعليق</button><button data-action="share" data-id="${esc(post.id)}">↗ مشاركة</button></div><div class="comments">${comments.map(c=>`<div class="comment"><b>${esc(c.profiles?.full_name||'مستخدم')}</b><div>${esc(c.content)}</div></div>`).join('')}</div><form class="comment-form" data-form="comment" data-id="${esc(post.id)}"><input class="field" name="content" placeholder="اكتب تعليقًا..." required><button class="primary">إرسال</button></form></article>`}
-async function publish(){const btn=$('publishBtn'),content=($('postLongContent').classList.contains('hidden')?$('postContent').value:$('postLongContent').value).trim(),file=$('postImage').files[0];if(!content&&!file){msg('appMessage','اكتب منشورًا أو اختر صورة أو فيديو');return}busy(btn,true);msg('appMessage','');try{let imageUrl=null;if(file){if(file.size>50*1024*1024)throw Error('حجم الملف أكبر من 50 ميجابايت');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=state.user.id+'/'+Date.now()+'.'+ext;const {error}=await db.storage.from(POSTS).upload(path,file);if(error)throw error;imageUrl=db.storage.from(POSTS).getPublicUrl(path).data.publicUrl}const {error}=await db.from('posts').insert({user_id:state.user.id,content,image_url:imageUrl});if(error)throw error;$('postContent').value='';$('postLongContent').value='';$('postLongContent').classList.add('hidden');$('postImage').value='';$('selectedFile').textContent='';msg('appMessage','تم نشر منشورك بنجاح','success');await loadFeed()}catch(e){msg('appMessage',e.message)}finally{busy(btn,false)}}
-$('publishBtn').onclick=publish;$('expandPost').onclick=()=>{$('postLongContent').classList.toggle('hidden');if(!$('postLongContent').classList.contains('hidden'))$('postLongContent').focus()};$('postImage').onchange=()=>{const f=$('postImage').files[0];$('selectedFile').textContent=f?'تم اختيار: '+f.name:''};$('addStory').onclick=()=>alert('ميزة القصص التفاعلية قيد التجهيز.');
-async function likePost(id){try{const {data,error}=await db.from('likes').select('post_id').eq('post_id',id).eq('user_id',state.user.id).maybeSingle();if(error)throw error;if(data){const r=await db.from('likes').delete().eq('post_id',id).eq('user_id',state.user.id);if(r.error)throw r.error}else{const r=await db.from('likes').insert({post_id:id,user_id:state.user.id});if(r.error)throw r.error}if(state.page==='profile')await openProfile(state.profileId);else await loadFeed()}catch(e){msg('appMessage',e.message)}}
-async function deletePost(id){if(!confirm('هل تريد حذف هذا المنشور؟'))return;const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',state.user.id);if(error){msg('appMessage',error.message);return}msg('appMessage','تم حذف المنشور','success');if(state.page==='profile')await openProfile(state.profileId);else await loadFeed()}
-async function addComment(form){const id=form.dataset.id,content=form.elements.content.value.trim();if(!content)return;const btn=form.querySelector('button');busy(btn,true);try{const {error}=await db.from('comments').insert({post_id:id,user_id:state.user.id,content});if(error)throw error;if(state.page==='profile')await openProfile(state.profileId);else await loadFeed()}catch(e){msg('appMessage',e.message)}finally{busy(btn,false)}}
-document.addEventListener('click',e=>{const profileBtn=e.target.closest('[data-open-profile]');if(profileBtn){openProfile(profileBtn.dataset.openProfile);return}const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id,action=b.dataset.action;if(action==='like')likePost(id);if(action==='delete')deletePost(id);if(action==='focus'){const form=document.querySelector(`[data-form="comment"][data-id="${CSS.escape(id)}"]`);if(form){form.elements.content.focus();form.scrollIntoView({behavior:'smooth',block:'center'})}}if(action==='share'){const url=location.href.split('#')[0]+'#post-'+id;if(navigator.share)navigator.share({title:'وصال',text:'شاهد هذا المنشور على وصال',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>msg('appMessage','تم نسخ رابط المنشور','success'));else alert(url)}});
-document.addEventListener('submit',e=>{const form=e.target.closest('[data-form="comment"]');if(form){e.preventDefault();addComment(form)}});
-function profileTabContent(tab,p){const posts=state.profilePosts;if(tab==='posts')return posts.length?posts.map(x=>x.__html||'').join(''):'<div class="profile-panel empty">لا توجد منشورات حتى الآن</div>';if(tab==='photos'){const imgs=posts.filter(x=>x.image_url&&!/\.(mp4|webm|mov|m4v)(\?|$)/i.test(x.image_url));return imgs.length?`<div class="profile-panel"><h3>الصور</h3><div class="photo-grid">${imgs.map(x=>`<img src="${esc(x.image_url)}" alt="صورة منشور">`).join('')}</div></div>`:'<div class="profile-panel empty">لا توجد صور منشورة</div>'}if(tab==='videos'){const vids=posts.filter(x=>x.image_url&&/\.(mp4|webm|mov|m4v)(\?|$)/i.test(x.image_url));return vids.length?vids.map(x=>`<div class="card">${x.content?`<p>${esc(x.content)}</p>`:''}<video class="post-media" controls playsinline src="${esc(x.image_url)}"></video></div>`).join(''):'<div class="profile-panel empty">لا توجد فيديوهات منشورة</div>'}return `<div class="profile-panel"><h3>معلومات عن المستخدم</h3><div class="profile-detail">👤 اسم المستخدم: @${esc(p.username||'user')}</div><div class="profile-detail">📝 ${esc(p.bio||'لم يضف نبذة شخصية بعد')}</div><div class="profile-detail">📅 تاريخ الانضمام: ${p.created_at?new Date(p.created_at).toLocaleDateString('ar-EG'):'غير متاح'}</div></div>`}
-async function openProfile(id){if(!id)return;state.profileId=id;state.page='profile';['feed','profile','people','videos','notifications','settings'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!=='profile'));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='profile'));document.que
-                               button').forEach(b=>b.classList.toggle('active',b.dataset.page==='profile'));const box=$('profileContent');box.innerHTML='<div class="card empty">جار تحميل الملف الشخصي...</div>';const {data:p,error}=await db.from('profiles').select('*').eq('id',id).maybeSingle();if(error||!p){box.innerHTML='<div class="card empty">تعذر العثور على الملف الشخصي</div>';return}const {data:posts,error:postError}=await db.from('posts').select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)').eq('user_id',id).order('created_at',{ascending:false}).limit(50);if(postError){box.innerHTML=`<div class="card empty">${esc(postError.message)}</div>`;return}state.profilePosts=posts||[];const isMe=id===state.user.id;const avatar=p.avatar_url||'https://ui-avatars.com/api/?name='+encodeURIComponent(p.full_name||'WESAL')+'&background=1877f2&color=fff';const cover=p.cover_url||'';const {data:likes}=state.profilePosts.length?await db.from('likes').select('post_id,user_id').in('post_id',state.profilePosts.map(x=>x.id)):{data:[]};const {data:comments}=state.profilePosts.length?await db.from('comments').select('id,post_id,user_id,content,created_at,profiles(full_name,username)').in('post_id',state.profilePosts.map(x=>x.id)).order('created_at'):{data:[]};state.profilePosts=state.profilePosts.map(post=>({...post,__html:renderPost(post,(likes||[]).filter(x=>x.post_id===post.id),(comments||[]).filter(x=>x.post_id===post.id))}));box.innerHTML=`<div class="profile-shell"><div class="profile-cover">${cover?`<img src="${esc(cover)}" alt="صورة الغلاف">`:''}${isMe?'<button class="cover-edit" data-page="settings">📷 تعديل الغلاف</button>':''}</div><div class="profile-head"><div class="profile-main"><img class="profile-avatar" src="${esc(avatar)}" alt="الصورة الشخصية"><div class="profile-identity"><h1>${esc(p.full_name||'مستخدم وصال')}</h1><div class="muted">@${esc(p.username||'user')} · ${state.profilePosts.length} منشور</div></div></div>${p.bio?`<p class="profile-bio">${esc(p.bio)}</p>`:''}<div class="profile-actions">${isMe?'<button class="primary" data-page="settings">✏️ تعديل الملف الشخصي</button>':'<button class="secondary" disabled>ملف شخصي على وصال</button>'}<button class="secondary" id="shareProfileBtn">↗ مشاركة الملف</button></div></div><div class="profile-tabs" id="profileTabs"><button class="active" data-profile-tab="posts">المنشورات</button><button data-profile-tab="about">حول</button><button data-profile-tab="photos">الصور</button><button data-profile-tab="videos">الفيديوهات</button></div></div><div class="profile-body" id="profileTabBody">${profileTabContent('posts',p)}</div>`;box.querySelectorAll('[data-profile-tab]').forEach(btn=>btn.addEventListener('click',()=>{box.querySelectorAll('[data-profile-tab]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('profileTabBody').innerHTML=profileTabContent(btn.dataset.profileTab,p)}));$('shareProfileBtn').onclick=async()=>{const url=location.href.split('#')[0]+'#profile-'+id;if(navigator.share){try{await navigator.share({title:'ملف '+(p.full_name||'على وصال'),url})}catch(e){}}else if(navigator.clipboard){try{await navigator.clipboard.writeText(url);msg('appMessage','تم نسخ رابط الملف الشخصي','success')}catch(e){alert(url)}}else alert(url)}}
-async function loadPeople(){const box=$('peopleList');box.innerHTML='<div class="empty">جار تحميل الأعضاء...</div>';const term=$('peopleSearch').value.trim();let q=db.from('profiles').select('id,full_name,username,avatar_url,bio').neq('id',state.user.id).order('created_at',{ascending:false}).limit(50);if(term)q=q.or(`full_name.ilike.%${term}%,username.ilike.%${term}%`);const {data,error}=await q;if(error){box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}if(!data?.length){box.innerHTML='<div class="empty">لم يتم العثور على أعضاء</div>';return}box.innerHTML=data.map(p=>`<div class="people-item"><img class="avatar" src="${esc(p.avatar_url||'')}" onerror="this.style.visibility='hidden'"><div class="person-info"><b>${esc(p.full_name||'مستخدم وصال')}</b><div class="muted">@${esc(p.username||'user')}</div></div><button class="secondary" data-open-profile="${esc(p.id)}">عرض الملف</button></div>`).join('')}
-$('peopleSearch').addEventListener('input',()=>{clearTimeout(window.peopleTimer);window.peopleTimer=setTimeout(loadPeople,350)});
-async function loadVideos(){const box=$('videosList');box.innerHTML='<div class="card empty">جار تحميل الفيديوهات...</div>';const {data,error}=await db.from('posts').select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)').not('image_url','is',null).order('created_at',{ascending:false}).limit(50);if(error){box.innerHTML=`<div class="card empty">${esc(error.message)}</div>`;return}const videos=(data||[]).filter(p=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image_url||''));if(!videos.length){box.innerHTML='<div class="card empty">لا توجد فيديوهات منشورة حاليًا</div>';return}box.innerHTML=videos.map(p=>renderPost(p,[],[])).join('')}
-async function uploadProfileImage(file,kind){if(!file)return null;if(!file.type.startsWith('image/'))throw Error('اختر ملف صورة صحيحًا');if(file.size>10*1024*1024)throw Error('حجم الصورة يجب ألا يتجاوز 10 ميجابايت');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');const path=state.user.id+'/'+kind+'_'+Date.now()+'.'+ext;const {error}=await db.storage.from(AVATARS).upload(path,file,{upsert:false});if(error)throw error;return db.storage.from(AVATARS).getPublicUrl(path).data.publicUrl}
-function fillSettings(){if(!state.profile)return;$('editName').value=state.profile.full_name||'';$('editUsername').value=state.profile.username||'';$('editBio').value=state.profile.bio||'';$('accountIdentity').textContent=state.user.email||state.user.phone||'';$('accountId').textContent=state.user.id.slice(0,12)+'...'}
-$('saveProfileBtn').onclick=async()=>{const btn=$('saveProfileBtn');busy(btn,true);msg('appMessage','');try{const name=$('editName').value.trim(),username=$('editUsername').value.trim().toLowerCase();if(!name)throw Error('الاسم مطلوب');if(!/^[a-z0-9_]{3,24}$/.test(username))throw Error('اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا');const updates={full_name:name,username,bio:$('editBio').value.trim()};const avatar=$('avatarFile').files[0],cover=$('coverFile').files[0];if(avatar)updates.avatar_url=await uploadProfileImage(avatar,'avatar');if(cover)updates.cover_url=await uploadProfileImage(cover,'cover');const {data,error}=await db.from('profiles').update(updates).eq('id',state.user.id).select().single();if(error)throw error;state.profile=data;updateComposer();fillSettings();$('avatarFile').value='';$('coverFile').value='';msg('appMessage','تم حفظ تعديلات الملف الشخصي','success');if(state.page==='profile')await openProfile(state.user.id)}catch(e){msg('appMessage',e.message)}finally{busy(btn,false)}};
-function applyTheme(){const dark=localStorage.getItem('wesal_theme')==='dark';document.body.classList.toggle('dark',dark);$('darkSwitch').classList.toggle('on',dark)}
-function toggleTheme(){const dark=!document.body.classList.contains('dark');document.body.classList.toggle('dark',dark);localStorage.setItem('wesal_theme',dark?'dark':'light');$('darkSwitch').classList.toggle('on',dark)}
-$('darkSwitch').onclick=toggleTheme;$('darkSwitch').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTheme()}}
-$('searchInput').addEventListener('input',e=>{state.search=e.target.value.trim();if(state.page!=='feed')showPage('feed');else loadFeed()});
-async function logout(){const {error}=await db.auth.signOut();if(error){msg('appMessage',error.message);return}state.user=null;state.profile=null;state.posts=[];showAuth()}
-$('logoutBtn').onclick=logout;$('sideLogout').onclick=logout;
-async function init(){const {data,error}=await db.auth.getSession();if(error){showAuth();return}if(data.session){state.user=data.session.user;await startApp()}else showAuth()}
-db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;showAuth()}});
-init();
-</script>
-</body>
-</html>
+const state={user:null,profile:null,page:"feed",viewedProfile:null};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function flash(text,type="err"){ $("flash").innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""; }
+function authMsg(text,type="err"){ $("authMsg").innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:""; }
+function setAuth(){ $("authScreen").classList.remove("hide");$("app").classList.add("hide"); }
+function setApp(){ $("authScreen").classList.add("hide");$("app").classList.remove("hide"); }
+function switchAuth(register){$("loginForm").classList.toggle("hide",register);$("registerForm").classList.toggle("hide",!register);$("loginTab").classList.toggle("primary",!register);$("registerTab").classList.toggle("primary",register);authMsg("");}
+$("loginTab").onclick=()=>switchAuth(false);$("registerTab").onclick=()=>switchAuth(true);
+$("loginForm").onsubmit=async e=>{e.preventDefault();authMsg("");const {error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPass").value});if(error)return authMsg(error.message);await boot();};
+$("registerForm").onsubmit=async e=>{e.preventDefault();authMsg("");const username=$("regUser").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))return authMsg("اسم المستخدم يجب أن يكون 3-24 حرفًا إنجليزيًا أو رقمًا أو _");const {data,error}=await client.auth.signUp({email:$("regEmail").value.trim(),password:$("regPass").value,options:{data:{username,full_name:$("regName").value.trim()}}});if(error)return authMsg(error.message);if(!data.session)return authMsg("تم إنشاء الحساب. افتح رسالة تأكيد البريد ثم سجّل الدخول.","ok");await boot();};
+async function loadProfile(id){const {data,error}=await client.from("profiles").select("*").eq("id",id).single();if(error)throw error;const {data:priv}=await client.from("profile_private").select("birth_date,gender,show_birth_date").eq("user_id",id).maybeSingle();return {...data,...(priv||{birth_date:null,gender:null,show_birth_date:false})};}
+async function boot(){const {data:{user}}=await client.auth.getUser();if(!user){setAuth();return;}state.user=user;try{state.profile=await loadProfile(user.id);setApp();$("accountEmail").textContent=user.email||"";$("accountId").textContent=user.id;$("drawerIdentity").innerHTML=`<img class="avatar" src="${esc(state.profile.avatar_url||"")}" onerror="this.style.display='none'"><div><b>${esc(state.profile.full_name)}</b><div class="muted">@${esc(state.profile.username)}</div></div>`;await showPage("feed");}catch(e){flash("تعذر تحميل الملف: "+e.message);}}
+async function showPage(page){state.page=page;["feed","profile","edit","settings","explore","messages","notifications"].forEach(p=>$(p+"Page").classList.toggle("hide",p!==page));$("drawer").classList.add("hide");if(page==="feed"){await loadFeed();await loadStories();}if(page==="profile")await showProfile(state.viewedProfile||state.user.id);if(page==="edit")fillEditor();if(page==="settings")fillSettings();if(page==="explore")await loadMembers();if(page==="notifications")await loadNotifications();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page);});
+$("openMenu").onclick=()=>$("drawer").classList.remove("hide");$("closeMenu").onclick=$("drawerBackdrop").onclick=()=>$("drawer").classList.add("hide");
+async function loadFeed(){const box=$("feed");box.innerHTML='<div class="panel">جار تحميل المنشورات...</div>';const {data,error}=await client.from("posts").select("*,profiles(username,full_name,avatar_url)").eq("visibility","public").order("created_at",{ascending:false}).limit(40);if(error){box.textContent=error.message;return;}if(!data.length){box.innerHTML='<div class="panel">لا توجد منشورات بعد. ابدأ أول منشور في وصال.</div>';return;}box.innerHTML="";for(const p of data)box.insertAdjacentHTML("beforeend",await postCard(p));}
+async function postCard(p){const [{data:likes},{data:comments}]=await Promise.all([client.from("likes").select("user_id").eq("post_id",p.id),client.from("comments").select("id,content,user_id,profiles(full_name,username)").eq("post_id",p.id).order("created_at")]);const liked=(likes||[]).some(x=>x.user_id===state.user.id);let media="";if(p.media_url)media=p.media_type==="video"?`<video class="media" controls playsinline src="${esc(p.media_url)}"></video>`:`<img class="media" src="${esc(p.media_url)}" alt="مرفق المنشور">`;return `<article class="post"><div class="posthead"><img class="avatar" src="${esc(p.profiles?.avatar_url||"")}" onerror="this.style.visibility='hidden'"><div class="grow"><b>${esc(p.profiles?.full_name||"مستخدم وصال")}</b><div class="muted">@${esc(p.profiles?.username||"")} · ${new Date(p.created_at).toLocaleString("ar-EG")}</div></div>${p.user_id===state.user.id?`<button class="btn danger" data-delete-post="${p.id}">حذف</button>`:""}</div><div class="postbody">${esc(p.content)}</div>${media}<div class="actions"><button data-like="${p.id}">${liked?"❤️":"♡"} إعجاب (${likes?.length||0})</button><button data-comment-focus="${p.id}">💬 التعليقات (${comments?.length||0})</button></div><div>${(comments||[]).map(c=>`<div class="notice"><b>${esc(c.profiles?.full_name||"عضو")}</b><br>${esc(c.content)}</div>`).join("")}</div><form data-comment="${p.id}" class="row"><input class="field grow" name="body" placeholder="اكتب تعليقًا..." required><button class="btn primary">إرسال</button></form></article>`;}
+$("publish").onclick=async()=>{const content=$("postText").value.trim(),file=$("postFile").files[0];if(!content&&!file)return flash("اكتب شيئًا أو اختر صورة/فيديو");let media_url=null,media_type=null;try{if(file){if(file.size>50*1024*1024)throw Error("الحد الأقصى للملف 50 ميجابايت");media_type=file.type.startsWith("video/")?"video":"image";const path=`${state.user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const {error}=await client.storage.from("wesal-media").upload(path,file);if(error)throw error;media_url=client.storage.from("wesal-media").getPublicUrl(path).data.publicUrl;}const {error}=await client.from("posts").insert({user_id:state.user.id,content,media_url,media_type});if(error)throw error;$("postText").value="";$("postFile").value="";flash("تم نشر المنشور","ok");await loadFeed();}catch(e){flash(e.message);}};
+document.addEventListener("submit",async e=>{const f=e.target.closest("[data-comment]");if(!f)return;e.preventDefault();const post_id=f.dataset.comment,content=f.body.value.trim();if(!content)return;const {error}=await client.from("comments").insert({post_id,user_id:state.user.id,content});if(error)return flash(error.message);await loadFeed();});
+document.addEventListener("click",async e=>{const l=e.target.closest("[data-like]");if(l){const post_id=l.dataset.like;const {data}=await client.from("likes").select("post_id").eq("post_id",post_id).eq("user_id",state.user.id).maybeSingle();const r=data?await client.from("likes").delete().eq("post_id",post_id).eq("user_id",state.user.id):await client.from("likes").insert({post_id,user_id:state.user.id});if(r.error)flash(r.error.message);else await loadFeed();}
+const d=e.target.closest("[data-delete-post]");if(d&&confirm("حذف المنشور؟")){const {error}=await client.from("posts").delete().eq("id",d.dataset.deletePost).eq("user_id",state.user.id);if(error)flash(error.message);else await loadFeed();}});
+async function showProfile(id){state.viewedProfile=id;const p=await loadProfile(id);const [{data:posts},{count:followers},{count:following},{data:relation}]=await Promise.all([client.from("posts").select("*").eq("user_id",id).order("created_at",{ascending:false}).limit(40),client.from("follows").select("*",{count:"exact",head:true}).eq("following_id",id).eq("status","accepted"),client.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",id).eq("status","accepted"),client.from("follows").select("*").eq("follower_id",state.user.id).eq("following_id",id).maybeSingle()]);const mine=id===state.user.id;const visibleBirth=p.show_birth_date&&p.birth_date?new Date(p.birth_date).toLocaleDateString("ar-EG"):"غير معلن";$("profile").innerHTML=`<div class="profile-cover">${p.cover_url?`<img src="${esc(p.cover_url)}">`:""}</div><div class="profile-info"><div class="profileline"><img class="avatar big" src="${esc(p.avatar_url||"")}"><div class="grow"><h2>${esc(p.full_name)}</h2><div class="muted">@${esc(p.username)}</div></div></div><p>${esc(p.bio||"")}</p><div class="stats"><span>${followers||0} متابع</span><span>${following||0} يتابع</span><span>${posts?.length||0} منشور</span></div><div class="row">${mine?'<button class="btn primary" data-page="edit">تعديل الملف الشخصي</button>':`<button class="btn primary" id="followBtn">${relation?"إلغاء المتابعة":"متابعة"}</button>`}</div><p class="muted">📅 تاريخ الميلاد: ${visibleBirth}${p.city?" · "+esc(p.city):""}${p.country?"، "+esc(p.country):""}</p><div class="muted">انضم إلى وصال في ${new Date(p.created_at).toLocaleDateString("ar-EG")}</div></div><div class="panel"><h3>المنشورات</h3>${(posts||[]).map(x=>`<div class="notice">${esc(x.content)}${x.media_url?(x.media_type==="video"?`<video class="media" controls src="${esc(x.media_url)}"></video>`:`<img class="media" src="${esc(x.media_url)}">`):""}</div>`).join("")||"لا توجد منشورات بعد"}</div>`;
+if(!mine)$("followBtn").onclick=async()=>{if(relation){const {error}=await client.from("follows").delete().eq("follower_id",state.user.id).eq("following_id",id);if(error)flash(error.message);}else{const {error}=await client.from("follows").insert({follower_id:state.user.id,following_id:id});if(error)flash(error.message);}await showProfile(id);};}
+async function uploadFile(file,bucket,prefix){if(!file)return null;if(file.size>50*1024*1024)throw Error("الملف أكبر من الحد المسموح");const path=`${state.user.id}/${prefix}-${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const {error}=await client.storage.from(bucket).upload(path,file);if(error)throw error;return client.storage.from(bucket).getPublicUrl(path).data.publicUrl;}
+function fillEditor(){const p=state.profile;$("eName").value=p.full_name||"";$("eUsername").value=p.username||"";$("eBirth").value=p.birth_date||"";$("eGender").value=p.gender||"";$("eBio").value=p.bio||"";$("eCity").value=p.city||"";$("eCountry").value=p.country||"";$("eWebsite").value=p.website||"";}
+$("saveProfile").onclick=async()=>{try{const username=$("eUsername").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))throw Error("اسم المستخدم يجب أن يكون 3-24 حرفًا إنجليزيًا أو رقمًا أو _");const update={full_name:$("eName").value.trim(),username,bio:$("eBio").value.trim(),city:$("eCity").value.trim(),country:$("eCountry").value.trim(),website:$("eWebsite").value.trim()};if(!update.full_name)throw Error("الاسم الكامل مطلوب");const avatar=await uploadFile($("eAvatar").files[0],"wesal-avatars","avatar");const cover=await uploadFile($("eCover").files[0],"wesal-avatars","cover");if(avatar)update.avatar_url=avatar;if(cover)update.cover_url=cover;const {data,error}=await client.from("profiles").update(update).eq("id",state.user.id).select().single();if(error)throw error;const {error:privateError}=await client.from("profile_private").upsert({user_id:state.user.id,birth_date:$("eBirth").value||null,gender:$("eGender").value||null,show_birth_date:state.profile.show_birth_date||false});if(privateError)throw privateError;state.profile=await loadProfile(state.user.id);flash("تم حفظ الملف الشخصي","ok");await showPage("profile");}catch(e){flash(e.message);}};
+function fillSettings(){const p=state.profile;$("sPrivate").value=String(p.is_private);$("sBirth").value=String(p.show_birth_date);}
+$("sPrivate").onchange=$("sBirth").onchange=async()=>{const {data,error}=await client.from("profiles").update({is_private:$("sPrivate").value==="true"}).eq("id",state.user.id).select().single();if(error){flash(error.message);return;}const {error:privateError}=await client.from("profile_private").upsert({user_id:state.user.id,birth_date:state.profile.birth_date||null,gender:state.profile.gender||null,show_birth_date:$("sBirth").value==="true"});if(privateError){flash(privateError.message);return;}state.profile=await loadProfile(state.user.id);};
+$("theme").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("wesal-theme",document.body.classList.contains("dark")?"dark":"light");};
+async function loadMembers(){const {data,error}=await client.from("profiles").select("id,username,full_name,avatar_url").neq("id",state.user.id).limit(50);$("members").innerHTML=error?esc(error.message):(data||[]).map(p=>`<div class="row notice"><img class="avatar" src="${esc(p.avatar_url||"")}"><div class="grow"><b>${esc(p.full_name)}</b><div class="muted">@${esc(p.username)}</div></div><button class="btn" data-member="${p.id}">الملف</button></div>`).join("")||"لا يوجد أعضاء بعد";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-member]");if(b){state.viewedProfile=b.dataset.member;showPage("profile");}});
+async function loadNotifications(){const {data,error}=await client.from("notifications").select("*").eq("recipient_id",state.user.id).order("created_at",{ascending:false}).limit(50);$("notifications").innerHTML=error?esc(error.message):(data||[]).map(n=>`<div class="notice">${esc(n.kind)} · ${new Date(n.created_at).toLocaleString("ar-EG")}</div>`).join("")||"لا توجد إشعارات";}
+$("addStory").onclick=()=>$("storyFile").click();
+$("storyFile").onchange=async()=>{const file=$("storyFile").files[0];if(!file)return;try{const url=await uploadFile(file,"wesal-stories","story");const {error}=await client.from("stories").insert({user_id:state.user.id,media_url:url,media_type:file.type.startsWith("video/")?"video":"image"});if(error)throw error;await loadStories();flash("تم نشر القصة","ok");}catch(e){flash(e.message);}};
+async function loadStories(){const {data,error}=await client.from("stories").select("id,media_url,media_type,profiles(full_name,avatar_url)").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30);$("stories").innerHTML=error?esc(error.message):(data||[]).map(s=>`<div class="story">${s.media_type==="video"?`<video src="${esc(s.media_url)}" muted autoplay loop></video>`:`<img src="${esc(s.media_url)}">`}<small>${esc(s.profiles?.full_name||"عضو")}</small></div>`).join("")||'<div class="muted">لا توجد قصص بعد</div>';}
+$("logout").onclick=$("drawerLogout").onclick=async()=>{await client.auth.signOut();state.user=null;state.profile=null;setAuth();};
+if(localStorage.getItem("wesal-theme")==="dark")document.body.classList.add("dark");
+client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")setAuth();});
+(async()=>{const {data:{session}}=await client.auth.getSession();if(session)await boot();else setAuth();})();
+</script>< 
+  
+-- WESAL v2 database schema
+-- Run this entire file in Supabase SQL Editor using the project owner account.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text not null unique check (username ~ '^[a-z0-9_]{3,24}$'),
+  full_name text not null default 'مستخدم وصال',
+  bio text not null default '',
+  city text,
+  country text,
+  website text,
+  avatar_url text,
+  cover_url text,
+  is_private boolean not null default false,
+  show_birth_date boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+
+create table if not exists public.profile_private (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  birth_date date,
+  gender text check (gender in ('male','female','prefer_not_to_say')),
+  show_birth_date boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null default '',
+  media_url text,
+  media_type text check (media_type in ('image','video') or media_type is null),
+  visibility text not null default 'public' check (visibility in ('public','followers','private')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (length(content) <= 10000),
+  check (content <> '' or media_url is not null)
+);
+
+create table if not exists public.follows (
+  follower_id uuid not null references public.profiles(id) on delete cascade,
+  following_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'accepted' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  primary key (follower_id, following_id),
+  check (follower_id <> following_id)
+);
+
+create table if not exists public.likes (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  post_id uuid not null references public.posts(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, post_id)
+);
+
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.posts(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null check (length(content) between 1 and 3000),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  media_url text not null,
+  media_type text not null check (media_type in ('image','video')),
+  caption text not null default '',
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours')
+);
+
+create table if not exists public.conversations (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.conversation_members (
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (conversation_id, user_id)
+);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  sender_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (length(body) between 1 and 10000),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  actor_id uuid references public.profiles(id) on delete set null,
+  kind text not null check (kind in ('follow','like','comment','message')),
+  post_id uuid references public.posts(id) on delete cascade,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists posts_created_idx on public.posts(created_at desc);
+create index if not exists posts_user_idx on public.posts(user_id, created_at desc);
+create index if not exists comments_post_idx on public.comments(post_id, created_at);
+create index if not exists stories_expiry_idx on public.stories(expires_at desc);
+create index if not exists messages_conversation_idx on public.messages(conversation_id, created_at);
+create index if not exists notifications_recipient_idx on public.notifications(recipient_id, created_at desc);
+
+create or replace function public.set_updated_at()
+returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end;
+$$;
+
+drop trigger if exists profiles_updated_at on public.profiles;
+create trigger profiles_updated_at before update on public.profiles
+for each row execute function public.set_updated_at();
+drop trigger if exists posts_updated_at on public.posts;
+create trigger posts_updated_at before update on public.posts
+for each row execute function public.set_updated_at();
+
+-- Create a profile row automatically for every newly registered Auth user.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  requested_username text;
+begin
+  requested_username := lower(coalesce(new.raw_user_meta_data ->> 'username', 'user_' || substr(new.id::text,1,8)));
+  if requested_username !~ '^[a-z0-9_]{3,24}$' then
+    requested_username := 'user_' || substr(new.id::text,1,8);
+  end if;
+  insert into public.profiles(id, username, full_name)
+  values (
+    new.id,
+    requested_username,
+    coalesce(nullif(new.raw_user_meta_data ->> 'full_name',''), 'مستخدم وصال')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+-- RLS: enable on every user-facing table.
+alter table public.profiles enable row level security;
+alter table public.profile_private enable row level security;
+alter table public.posts enable row level security;
+alter table public.follows enable row level security;
+alter table public.likes enable row level security;
+alter table public.comments enable row level security;
+alter table public.stories enable row level security;
+alter table public.conversations enable row level security;
+alter table public.conversation_members enable row level security;
+alter table public.messages enable row level security;
+alter table public.notifications enable row level security;
+
+-- Profiles: public profile fields are readable; owners alone can change their row.
+drop policy if exists "profiles readable" on public.profiles;
+create policy "profiles readable" on public.profiles for select to authenticated using (true);
+drop policy if exists "profile owner inserts" on public.profiles;
+create policy "profile owner inserts" on public.profiles for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "profile owner updates" on public.profiles;
+create policy "profile owner updates" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+
+-- Birth date and gender are stored separately. A user can always read their own details;
+-- other signed-in users can read the birth date only when the owner explicitly opts in.
+drop policy if exists "private details permitted read" on public.profile_private;
+create policy "private details permitted read" on public.profile_private
+for select to authenticated using (user_id = auth.uid() or show_birth_date = true);
+drop policy if exists "private details owner inserts" on public.profile_private;
+create policy "private details owner inserts" on public.profile_private
+for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "private details owner updates" on public.profile_private;
+create policy "private details owner updates" on public.profile_private
+for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Posts: public posts readable to authenticated users; owner controls writes.
+drop policy if exists "posts readable" on public.posts;
+create policy "posts readable" on public.posts for select to authenticated using (
+  visibility = 'public' or user_id = auth.uid() or
+  (visibility = 'followers' and exists (
+    select 1 from public.follows f
+    where f.follower_id = auth.uid() and f.following_id = posts.user_id and f.status = 'accepted'
+  ))
+);
+drop policy if exists "post owner creates" on public.posts;
+create policy "post owner creates" on public.posts for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "post owner updates" on public.posts;
+create policy "post owner updates" on public.posts for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "post owner deletes" on public.posts;
+create policy "post owner deletes" on public.posts for delete to authenticated using (user_id = auth.uid());
+
+-- Follow rows: the follower creates/deletes their own request; participants can read.
+drop policy if exists "follow participants read" on public.follows;
+create policy "follow participants read" on public.follows for select to authenticated using (follower_id = auth.uid() or following_id = auth.uid());
+drop policy if exists "follower creates follow" on public.follows;
+create policy "follower creates follow" on public.follows for insert to authenticated with check (follower_id = auth.uid());
+drop policy if exists "follow participants update" on public.follows;
+create policy "follow participants update" on public.follows for update to authenticated using (following_id = auth.uid()) with check (following_id = auth.uid());
+drop policy if exists "follower deletes follow" on public.follows;
+create policy "follower deletes follow" on public.follows for delete to authenticated using (follower_id = auth.uid());
+
+-- Likes/comments are tied to the signed-in user's UUID.
+drop policy if exists "likes readable" on public.likes;
+create policy "likes readable" on public.likes for select to authenticated using (true);
+drop policy if exists "user likes as self" on public.likes;
+create policy "user likes as self" on public.likes for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "user unlikes as self" on public.likes;
+create policy "user unlikes as self" on public.likes for delete to authenticated using (user_id = auth.uid());
+
+drop policy if exists "comments readable" on public.comments;
+create policy "comments readable" on public.comments for select to authenticated using (true);
+drop policy if exists "comment as self" on public.comments;
+create policy "comment as self" on public.comments for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "comment owner edits" on public.comments;
+create policy "comment owner edits" on public.comments for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "comment owner deletes" on public.comments;
+create policy "comment owner deletes" on public.comments for delete to authenticated using (user_id = auth.uid());
+
+drop policy if exists "stories readable" on public.stories;
+create policy "stories readable" on public.stories for select to authenticated using (expires_at > now());
+drop policy if exists "story owner creates" on public.stories;
+create policy "story owner creates" on public.stories for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "story owner deletes" on public.stories;
+create policy "story owner deletes" on public.stories for delete to authenticated using (user_id = auth.uid());
+
+
+-- SECURITY DEFINER helper avoids recursive RLS evaluation on conversation_members.
+create or replace function public.is_conversation_member(target_conversation uuid, target_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.conversation_members
+    where conversation_id = target_conversation and user_id = target_user
+  );
+$$;
+
+-- Conversation access is membership-based.
+drop policy if exists "members read conversations" on public.conversations;
+create policy "members read conversations" on public.conversations for select to authenticated using (
+  public.is_conversation_member(id, auth.uid())
+);
+drop policy if exists "authenticated create conversations" on public.conversations;
+create policy "authenticated create conversations" on public.conversations for insert to authenticated with check (auth.uid() is not null);
+
+drop policy if exists "members read memberships" on public.conversation_members;
+create policy "members read memberships" on public.conversation_members for select to authenticated using (
+  public.is_conversation_member(conversation_members.conversation_id, auth.uid())
+);
+drop policy if exists "user joins as self" on public.conversation_members;
+create policy "user joins as self" on public.conversation_members for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "user leaves as self" on public.conversation_members;
+create policy "user leaves as self" on public.conversation_members for delete to authenticated using (user_id = auth.uid());
+
+drop policy if exists "conversation members read messages" on public.messages;
+create policy "conversation members read messages" on public.messages for select to authenticated using (
+  public.is_conversation_member(messages.conversation_id, auth.uid())
+);
+drop policy if exists "members send as self" on public.messages;
+create policy "members send as self" on public.messages for insert to authenticated with check (
+  sender_id = auth.uid() and exists (
+    select 1 from public.conversation_members m where m.conversation_id = messages.conversation_id and m.user_id = auth.uid()
+  )
+);
+drop policy if exists "sender updates own message" on public.messages;
+create policy "sender updates own message" on public.messages for update to authenticated using (sender_id = auth.uid()) with check (sender_id = auth.uid());
+drop policy if exists "sender deletes own message" on public.messages;
+create policy "sender deletes own message" on public.messages for delete to authenticated using (sender_id = auth.uid());
+
+drop policy if exists "recipient reads notifications" on public.notifications;
+create policy "recipient reads notifications" on public.notifications for select to authenticated using (recipient_id = auth.uid());
+drop policy if exists "recipient updates notifications" on public.notifications;
+create policy "recipient updates notifications" on public.notifications for update to authenticated using (recipient_id = auth.uid()) with check (recipient_id = auth.uid());
+
+-- Storage buckets. Public read is intentional for public profile/post/story media;
+-- uploads and deletes remain restricted to the owning UUID folder.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+ ('wesal-avatars','wesal-avatars',true,10485760,array['image/jpeg','image/png','image/webp']),
+ ('wesal-media','wesal-media',true,52428800,array['image/jpeg','image/png','image/webp','video/mp4','video/webm']),
+ ('wesal-stories','wesal-stories',true,52428800,array['image/jpeg','image/png','image/webp','video/mp4','video/webm'])
+on conflict (id) do nothing;
+
+drop policy if exists "public media read" on storage.objects;
+create policy "public media read" on storage.objects for select to public using (bucket_id in ('wesal-avatars','wesal-media','wesal-stories'));
+drop policy if exists "users upload own media" on storage.objects;
+create policy "users upload own media" on storage.objects for insert to authenticated with check (
+  bucket_id in ('wesal-avatars','wesal-media','wesal-stories') and (storage.foldername(name))[1] = auth.uid()::text
+);
+drop policy if exists "users update own media" on storage.objects;
+create policy "users update own media" on storage.objects for update to authenticated using (
+  bucket_id in ('wesal-avatars','wesal-media','wesal-stories') and (storage.foldername(name))[1] = auth.uid()::text
+) with check (
+  bucket_id in ('wesal-avatars','wesal-media','wesal-stories') and (storage.foldername(name))[1] = auth.uid()::text
+);
+drop policy if exists "users delete own media" on storage.objects;
+create policy "users delete own media" on storage.objects for delete to authenticated using (
+  bucket_id in ('wesal-avatars','wesal-media','wesal-stories') and (storage.foldername(name))[1] = auth.uid()::text
+);
+   
+ /body></html>
