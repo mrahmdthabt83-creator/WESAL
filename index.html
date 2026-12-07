@@ -1134,7 +1134,174 @@ boot().catch(err=>{
  msg('authMessage',err.message||'تعذر تشغيل وصال.',true);
 });
 
+})();</script>
+
+<!-- WESAL VISUAL UPDATE 1.1 -->
+
+<style>
+:root {
+  --wesal-blue: #1877f2;
+  --wesal-bg: #f0f2f5;
+  --wesal-white: #ffffff;
+}
+
+body {
+  background: var(--wesal-bg);
+}
+
+button {
+  cursor: pointer;
+}
+
+.top-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.top-nav button {
+  border-radius: 10px;
+  transition: .2s;
+}
+
+.top-nav button:hover {
+  background: #e7f3ff;
+  color: var(--wesal-blue);
+}
+
+#feedList > *,
+.stories,
+.story,
+#profilePage,
+#peoplePage,
+#videosPage,
+#notificationsPage,
+#settingsPage {
+  border-radius: 14px;
+}
+
+#wesalMobileNav {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  #wesalMobileNav {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    z-index: 99999;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: white;
+    border-top: 1px solid #ddd;
+    padding: 9px 3px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+  }
+
+  #wesalMobileNav button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: #65676b;
+    font-size: 12px;
+    padding: 7px 2px;
+    border-radius: 8px;
+  }
+
+  #wesalMobileNav button.active {
+    color: #1877f2;
+    font-weight: bold;
+    background: #e7f3ff;
+  }
+
+  body {
+    padding-bottom: 75px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  function startWesalUpdate() {
+    if (!document.body) return;
+
+    // منع تكرار شريط التنقل
+    if (document.getElementById("wesalMobileNav")) return;
+
+    const nav = document.createElement("nav");
+    nav.id = "wesalMobileNav";
+    nav.setAttribute("aria-label", "التنقل الرئيسي");
+
+    const pages = [
+      { id: "feed", label: "الرئيسية", icon: "🏠" },
+      { id: "people", label: "الأصدقاء", icon: "👥" },
+      { id: "videos", label: "الفيديوهات", icon: "🎬" },
+      { id: "notifications", label: "الإشعارات", icon: "🔔" },
+      { id: "profile", label: "حسابي", icon: "👤" }
+    ];
+
+    pages.forEach(function (page) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.page = page.id;
+      button.innerHTML = page.icon + "<br>" + page.label;
+
+      button.addEventListener("click", function () {
+        const originalButton = document.querySelector(
+          '.top-nav [data-page="' + page.id + '"]'
+        ) || document.querySelector(
+          '.side [data-page="' + page.id + '"]'
+        );
+
+        if (originalButton) {
+          originalButton.click();
+        }
+
+        updateActive(page.id);
+      });
+
+      nav.appendChild(button);
+    });
+
+    // إضافة الشريط بأمان
+    if (document.body) {
+      document.body.appendChild(nav);
+    }
+
+    function updateActive(pageId) {
+      nav.querySelectorAll("button").forEach(function (button) {
+        button.classList.toggle(
+          "active",
+          button.dataset.page === pageId
+        );
+      });
+    }
+
+    document.querySelectorAll("[data-page]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        updateActive(button.dataset.page);
+      });
+    });
+
+    updateActive("feed");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startWesalUpdate, {
+      once: true
+    });
+  } else {
+    startWesalUpdate();
+  }
 })();
 </script>
+
+<!-- END WESAL VISUAL UPDATE 1.1 -->
+
 </body>
 </html>
