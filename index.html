@@ -1135,5 +1135,125 @@ nav.bottom-nav {
 })();
 </script>
  
+<style>
+/* WESAL - Facebook Style Top Navigation */
+.wesal-top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 58px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border-bottom: 1px solid #dddfe2;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+.wesal-top-nav .nav-item {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #65676b;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  font-size: 25px;
+  border: 0;
+  background: transparent;
+}
+
+.wesal-top-nav .nav-item.active {
+  color: #1877f2;
+}
+
+.wesal-top-nav .nav-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  background: #1877f2;
+  border-radius: 4px 4px 0 0;
+}
+
+.wesal-top-nav .nav-item:active {
+  background: #f0f2f5;
+}
+
+.wesal-top-nav svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 360px) {
+  .wesal-top-nav {
+    height: 54px;
+  }
+  .wesal-top-nav svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+</style>
+
+<nav class="wesal-top-nav" id="wesalTopNav">
+  <button class="nav-item active" data-tab="home" aria-label="الرئيسية">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>
+  </button>
+
+  <button class="nav-item" data-tab="friends" aria-label="الأصدقاء">
+    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  </button>
+
+  <button class="nav-item" data-tab="video" aria-label="الفيديوهات">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg>
+  </button>
+
+  <button class="nav-item" data-tab="notifications" aria-label="الإشعارات">
+    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+  </button>
+
+  <button class="nav-item" data-tab="menu" aria-label="القائمة">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+  </button>
+</nav>
+
+<script>
+(function () {
+  const nav = document.getElementById("wesalTopNav");
+  if (!nav || nav.dataset.initialized) return;
+  nav.dataset.initialized = "true";
+
+  nav.addEventListener("click", function (e) {
+    const btn = e.target.closest(".nav-item");
+    if (!btn) return;
+
+    nav.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    btn.classList.add("active");
+
+    const tab = btn.dataset.tab;
+
+    document.dispatchEvent(new CustomEvent("wesal:navigate", {
+      detail: { tab: tab }
+    }));
+  });
+})();
+</script>
+ 
  body>
 </html>
