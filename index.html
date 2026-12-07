@@ -6,1302 +6,1037 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1877f2">
 <title>وصال | WESAL</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
- --blue:#1877f2;
- --bg:#f0f2f5;
- --white:#fff;
- --text:#1c1e21;
- --muted:#65676b;
- --line:#e4e6eb;
+  --blue:#1877f2;
+  --bg:#f0f2f5;
+  --white:#fff;
+  --text:#1c1e21;
+  --muted:#65676b;
+  --line:#dddfe2;
+  --green:#31a24c;
+  --shadow:0 1px 3px rgba(0,0,0,.12);
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
+  margin:0;
+  font-family:Arial,Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--text);
 }
 button,input,textarea{font:inherit}
-button{
- border:0;
- border-radius:9px;
- padding:11px 15px;
- background:var(--blue);
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-button:disabled{opacity:.5}
-input,textarea{
- width:100%;
- padding:12px;
- border:1px solid var(--line);
- border-radius:9px;
- margin:7px 0 13px;
- background:white;
-}
+button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.container{max-width:1100px;margin:auto;padding:14px}
-.card{
- background:white;
- border-radius:12px;
- padding:16px;
- margin-bottom:14px;
- box-shadow:0 1px 3px #0000000c;
-}
-.brand{font-size:28px;font-weight:900;color:var(--blue)}
-.auth{max-width:440px;margin:6vh auto}
-.auth h1{text-align:center;color:var(--blue);font-size:38px}
-.auth button{width:100%;margin:5px 0}
-.tabs{display:flex;gap:8px}
-.tabs button{flex:1}
-.secondary{background:#e7f0ff;color:#145db5}
-.quiet{background:#eef1f4;color:#344454}
-.field-label{font-weight:bold;font-size:14px}
-.header{
- background:white;
- position:sticky;
- top:0;
- z-index:10;
- border-bottom:1px solid var(--line);
-}
-.header-inner{
- max-width:1100px;
- margin:auto;
- padding:9px 14px;
- display:flex;
- gap:12px;
- align-items:center;
-}
-.search{
- flex:1;
- min-width:50px;
- border-radius:25px;
- background:#f0f2f5;
- border:0;
-}
 .top-nav{
- display:flex;
- justify-content:center;
- align-items:center;
- gap:8px;
- max-width:1100px;
- margin:auto;
- padding:3px 14px;
- background:white;
- border-top:1px solid var(--line);
-}
-.top-nav button{
- flex:1;
- max-width:160px;
- background:transparent;
- color:#65676b;
- border-radius:0;
- border-bottom:3px solid transparent;
- padding:8px 5px;
-}
-.top-nav button.active{
- color:var(--blue);
- border-bottom-color:var(--blue);
-}
-.nav-icon{display:block;font-size:23px;margin-bottom:3px}
-.layout{
- display:grid;
- grid-template-columns:210px minmax(0,650px) 210px;
- gap:15px;
- align-items:start;
-}
-.side button{
- width:100%;
- text-align:right;
- background:transparent;
- color:#263747;
- margin:4px 0;
-}
-.side button.active,.side button:hover{
- background:#e8f1ff;
- color:#145db5;
-}
-.stories{
- display:flex;
- gap:10px;
- overflow-x:auto;
- padding:5px 2px 14px;
-}
-.story{
- flex:0 0 112px;
- height:175px;
- border-radius:13px;
- overflow:hidden;
- background:linear-gradient(160deg,#263747,#1877f2);
- color:white;
- position:relative;
- display:flex;
- align-items:flex-end;
- justify-content:center;
- padding:10px;
- font-weight:bold;
- text-align:center;
-}
-.story:first-child{
- background:linear-gradient(160deg,#1877f2,#8cc5ff);
-}
-.story-add{
- position:absolute;
- top:10px;
- right:10px;
- width:32px;
- height:32px;
- border-radius:50%;
- background:white;
- color:var(--blue);
- display:grid;
- place-items:center;
- font-size:23px;
-}
-.post-head{display:flex;align-items:center;gap:10px}
-.avatar{
- width:43px;
- height:43px;
- border-radius:50%;
- object-fit:cover;
- background:#e5edf5;
- display:inline-grid;
- place-items:center;
- font-weight:bold;
- color:#145db5;
-}
-.post-text{white-space:pre-wrap;line-height:1.8;margin:14px 0}
-.post-image{
- width:100%;
- max-height:550px;
- object-fit:contain;
- border-radius:9px;
-}
-.actions{
- display:flex;
- gap:7px;
- margin-top:12px;
- padding-top:10px;
- border-top:1px solid var(--line);
-}
-.actions button{flex:1}
-.comment{background:#f0f2f5;border-radius:10px;padding:9px;margin:7px 0}
-.comment-form{display:flex;gap:7px}
-.comment-form input{flex:1;min-width:0}
-.notice,.success{
- padding:12px;
- border-radius:9px;
- margin:10px 0;
-}
-.notice{background:#fff1d1;color:#765400}
-.success{background:#e7f8ed;color:#176b35}
-.profile-cover{
- height:150px;
- background:linear-gradient(120deg,#1877f2,#8cc5ff);
- border-radius:10px;
-}
-.profile-info{
- display:flex;
- align-items:center;
- gap:12px;
- margin-top:-25px;
- padding:0 12px;
-}
-.profile-info .avatar{
- width:85px;
- height:85px;
- border:4px solid white;
-}
-.footer{
- text-align:center;
- padding:22px;
- color:#7b8794;
- font-size:13px;
-}
-.footer strong{
- display:block;
- color:#1877f2;
- font-size:22px;
- margin-top:5px;
-}
-.empty{text-align:center;padding:30px;color:var(--muted)}
-.page-title{font-size:20px;margin:5px 0 15px}
-@media(max-width:850px){
- .layout{grid-template-columns:1fr}
- .side,.right-side{display:none}
- .header-inner{flex-wrap:wrap}
- .search{order:3;flex-basis:100%}
- .top-nav{
+  height:60px;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+  box-shadow:var(--shadow);
   position:sticky;
   top:0;
-  z-index:9;
-  padding:3px;
-  gap:0;
- }
- .top-nav button{font-size:11px;padding:8px 2px}
- .nav-icon{font-size:21px}
- .story{flex-basis:105px;height:155px}
+  z-index:20;
+}
+.logo{
+  font-size:25px;
+  font-weight:bold;
+  color:var(--blue);
+}
+.search{
+  background:var(--bg);
+  border:0;
+  border-radius:25px;
+  padding:11px 16px;
+  width:min(320px,40vw);
+  outline:none;
+}
+.nav-actions{display:flex;gap:8px}
+.nav-btn{
+  background:#e4e6eb;
+  border-radius:50%;
+  width:40px;height:40px;
+  font-size:18px;
+}
+.layout{
+  max-width:1200px;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:230px minmax(0,600px) 230px;
+  gap:18px;
+  padding:0 12px;
+}
+.side{position:sticky;top:80px;height:max-content}
+.card{
+  background:white;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.menu-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px;
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.menu-item:hover,.menu-item.active{background:#e7f3ff;color:var(--blue)}
+.avatar{
+  width:42px;height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#ddd;
+}
+.auth-wrap{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.auth-box{
+  width:100%;
+  max-width:420px;
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+}
+.auth-box h1{text-align:center;color:var(--blue)}
+.field{
+  width:100%;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  margin:7px 0;
+  outline:none;
+}
+.field:focus{border-color:var(--blue)}
+.primary{
+  background:var(--blue);
+  color:white;
+  padding:12px 18px;
+  border-radius:8px;
+  font-weight:bold;
+}
+.primary:disabled{opacity:.6}
+.secondary{
+  background:#e4e6eb;
+  color:var(--text);
+  padding:10px 15px;
+  border-radius:8px;
+}
+.auth-tabs{display:flex;gap:8px;margin-bottom:15px}
+.auth-tabs button{flex:1;padding:11px;border-radius:8px;background:#eee}
+.auth-tabs button.active{background:#e7f3ff;color:var(--blue)}
+.message{padding:10px;border-radius:8px;margin:10px 0;font-size:14px}
+.error{background:#ffebe9;color:#b42318}
+.success{background:#e6f4ea;color:#137333}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-name{font-weight:bold}
+.muted{color:var(--muted);font-size:13px}
+.post-content{white-space:pre-wrap;line-height:1.7;margin:15px 0}
+.post-media{
+  width:100%;
+  max-height:500px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#eee;
+}
+.post-actions{
+  display:flex;
+  gap:5px;
+  border-top:1px solid var(--line);
+  margin-top:12px;
+  padding-top:8px;
+}
+.post-actions button{
+  flex:1;
+  padding:10px 5px;
+  background:white;
+  border-radius:7px;
+  color:var(--muted);
+}
+.post-actions button:hover{background:#f0f2f5}
+.comment{
+  background:#f0f2f5;
+  padding:9px 12px;
+  border-radius:15px;
+  margin:7px 0;
+  font-size:14px;
+}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{flex:1;min-width:0}
+.profile-cover{
+  height:180px;
+  background:linear-gradient(120deg,#1877f2,#8abafa);
+  border-radius:12px;
+  overflow:hidden;
+}
+.profile-cover img{width:100%;height:100%;object-fit:cover}
+.profile-info{display:flex;align-items:center;gap:14px;padding:15px}
+.profile-info .avatar{width:85px;height:85px}
+.people-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.page-title{font-size:21px;margin:0 0 15px}
+.bottom-nav{
+  display:none;
+  position:fixed;
+  bottom:0;right:0;left:0;
+  background:white;
+  border-top:1px solid var(--line);
+  z-index:30;
+  justify-content:space-around;
+  padding:7px 2px calc(7px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{background:white;color:#65676b;font-size:20px;padding:7px}
+.bottom-nav button.active{color:var(--blue)}
+.empty{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;max-width:650px}
+  .side{display:none}
+  .right-side{display:none}
+  .bottom-nav{display:flex}
+  body{padding-bottom:65px}
+}
+@media(max-width:480px){
+  .top-nav{padding:0 9px}
+  .logo{font-size:21px}
+  .search{width:42vw;padding:9px}
+  .card{border-radius:9px}
 }
 </style>
 </head>
+
 <body>
 
-<!-- تسجيل الدخول وإنشاء الحساب -->
-<div id="authView" class="container auth">
- <div class="card">
-  <h1>وصال</h1>
-  <p class="muted" style="text-align:center">منصة تجمعنا وتقرب المسافات</p>
-  <div id="authMessage"></div>
+<!-- تسجيل الدخول -->
+<section id="authView" class="auth-wrap">
+  <div class="auth-box">
+    <h1>وصال</h1>
+    <p style="text-align:center;color:#65676b">منصة تجمعنا وتقرب المسافات</p>
 
-  <div class="tabs">
-   <button id="loginTab">تسجيل الدخول</button>
-   <button id="signupTab" class="quiet">إنشاء حساب</button>
+    <div class="auth-tabs">
+      <button id="loginTab" class="active" type="button">تسجيل الدخول</button>
+      <button id="signupTab" type="button">إنشاء حساب</button>
+    </div>
+
+    <div id="authMessage"></div>
+
+    <form id="loginForm">
+      <input id="loginIdentity" class="field" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+      <input id="loginPassword" class="field" type="password" placeholder="كلمة المرور" required>
+      <button id="loginBtn" class="primary" style="width:100%;margin-top:10px">دخول</button>
+    </form>
+
+    <form id="signupForm" class="hidden">
+      <input id="signupName" class="field" placeholder="الاسم الكامل" required>
+      <input id="signupUsername" class="field" placeholder="اسم المستخدم بالإنجليزية" required>
+      <input id="signupIdentity" class="field" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+      <input id="signupPassword" class="field" type="password" minlength="6" placeholder="كلمة المرور - 6 أحرف على الأقل" required>
+      <button id="signupBtn" class="primary" style="width:100%;margin-top:10px">إنشاء الحساب</button>
+    </form>
   </div>
-
-  <form id="loginForm">
-   <p class="field-label">البريد الإلكتروني أو رقم الهاتف</p>
-   <input id="loginIdentity" required placeholder="أدخل بريدك أو هاتفك">
-   <p class="field-label">كلمة المرور</p>
-   <input id="loginPassword" type="password" required placeholder="كلمة المرور">
-   <button id="loginBtn">تسجيل الدخول إلى وصال</button>
-  </form>
-
-  <form id="signupForm" class="hidden">
-   <p class="field-label">الاسم الكامل</p>
-   <input id="signupName" required maxlength="60" placeholder="اسمك الكامل">
-   <p class="field-label">اسم المستخدم بالإنجليزية</p>
-   <input id="signupUsername" required maxlength="30" placeholder="omar_ahmed">
-   <p class="field-label">البريد الإلكتروني أو رقم الهاتف</p>
-   <input id="signupIdentity" required placeholder="بريدك أو هاتفك">
-   <p class="field-label">كلمة المرور</p>
-   <input id="signupPassword" type="password" minlength="6" required placeholder="6 أحرف على الأقل">
-   <button id="signupBtn">إنشاء حساب جديد</button>
-  </form>
- </div>
- <footer class="footer">جميع الحقوق محفوظة لمنصة وصال<strong>سمكة</strong></footer>
-</div>
+</section>
 
 <!-- التطبيق -->
-<div id="appView" class="hidden">
- <header class="header">
-  <div class="header-inner">
-   <div class="brand">وصال</div>
-   <input id="searchInput" class="search" placeholder="ابحث في وصال">
-   <button id="logoutBtn" class="quiet">خروج</button>
+<section id="appView" class="hidden">
+
+<header class="top-nav">
+  <div class="logo">وصال</div>
+  <input id="searchInput" class="search" placeholder="ابحث في وصال...">
+  <div class="nav-actions">
+    <button class="nav-btn" data-page="notifications" title="الإشعارات">🔔</button>
+    <button class="nav-btn" id="logoutBtn" title="خروج">↪</button>
   </div>
+</header>
 
-  <nav class="top-nav">
-   <button data-page="feed" class="active">
-    <span class="nav-icon">⌂</span>الرئيسية
-   </button>
-   <button data-page="people">
-    <span class="nav-icon">♧</span>الأصدقاء
-   </button>
-   <button data-page="videos">
-    <span class="nav-icon">▶</span>الفيديو
-   </button>
-   <button data-page="notifications">
-    <span class="nav-icon">♧</span>الإشعارات
-   </button>
-   <button data-page="profile">
-    <span class="nav-icon">●</span>ملفي
-   </button>
-  </nav>
- </header>
+<div class="layout">
 
- <div class="container layout">
-
-  <aside class="side card">
-   <button data-page="feed" class="active">🏠 الرئيسية</button>
-   <button data-page="profile">👤 ملفي الشخصي</button>
-   <button data-page="people">👥 اكتشف الأشخاص</button>
-   <button data-page="videos">▶ الفيديوهات</button>
-   <button data-page="notifications">🔔 الإشعارات</button>
-   <button data-page="settings">⚙️ إعدادات الحساب</button>
-   <hr>
-   <p class="muted">وصال | WESAL</p>
+  <aside class="side">
+    <div class="card">
+      <div class="menu-item" data-page="profile">👤 ملفي الشخصي</div>
+      <div class="menu-item active" data-page="feed">🏠 الرئيسية</div>
+      <div class="menu-item" data-page="people">👥 الأصدقاء</div>
+      <div class="menu-item" data-page="videos">🎬 الفيديوهات</div>
+      <div class="menu-item" data-page="notifications">🔔 الإشعارات</div>
+      <div class="menu-item" data-page="settings">⚙️ الإعدادات</div>
+    </div>
   </aside>
 
   <main>
-   <div id="appMessage"></div>
+    <div id="appMessage"></div>
 
-   <!-- الرئيسية -->
-   <section id="feedPage">
-
-    <div class="card">
-     <h3 class="page-title">القصص</h3>
-     <div class="stories">
-      <div class="story">
-       <div class="story-add">+</div>
-       <span>أضف قصتك</span>
+    <section id="feedPage">
+      <div class="card">
+        <h3>بم تفكر؟</h3>
+        <textarea id="postContent" class="field" rows="3" placeholder="اكتب منشورًا..."></textarea>
+        <input id="postImage" class="field" type="file" accept="image/*,video/*">
+        <button id="publishBtn" class="primary" style="width:100%">نشر المنشور</button>
       </div>
-      <div class="story"><span>قصص الأصدقاء</span></div>
-      <div class="story"><span>لحظات من وصال</span></div>
-      <div class="story"><span>شارك لحظتك</span></div>
-     </div>
-    </div>
+      <div id="feedList"></div>
+    </section>
 
-    <div class="card">
-     <h3>بماذا تفكر؟</h3>
-     <textarea id="postContent" rows="3" placeholder="اكتب منشورًا جديدًا..."></textarea>
-     <input id="postImage" type="file" accept="image/*">
-     <button id="publishBtn" style="width:100%">نشر المنشور</button>
-     <p class="muted">الحد الأقصى للصورة 10 ميجابايت.</p>
-    </div>
+    <section id="profilePage" class="hidden">
+      <div id="profileContent"></div>
+    </section>
 
-    <div id="feedList"></div>
-   </section>
+    <section id="peoplePage" class="hidden">
+      <div class="card">
+        <h2 class="page-title">الأعضاء</h2>
+        <div id="peopleList"></div>
+      </div>
+    </section>
 
-   <!-- الملف الشخصي -->
-   <section id="profilePage" class="hidden">
-    <div id="profileContent"></div>
-   </section>
+    <section id="videosPage" class="hidden">
+      <div class="card">
+        <h2 class="page-title">الفيديوهات</h2>
+        <p class="muted">المنشورات التي تحتوي على فيديوهات ستظهر هنا.</p>
+      </div>
+      <div id="videosList"></div>
+    </section>
 
-   <!-- الأصدقاء -->
-   <section id="peoplePage" class="hidden">
-    <div class="card">
-     <h3>اكتشف الأشخاص</h3>
-     <div id="peopleList"></div>
-    </div>
-   </section>
+    <section id="notificationsPage" class="hidden">
+      <div class="card">
+        <h2 class="page-title">الإشعارات</h2>
+        <div class="empty">لا توجد إشعارات جديدة حاليًا</div>
+      </div>
+    </section>
 
-   <!-- الفيديو -->
-   <section id="videosPage" class="hidden">
-    <div class="card">
-     <h2 class="page-title">الفيديوهات</h2>
-     <div class="empty">قريبًا ستتمكن من مشاهدة ومشاركة الفيديوهات على وصال.</div>
-    </div>
-   </section>
-
-   <!-- الإشعارات -->
-   <section id="notificationsPage" class="hidden">
-    <div class="card">
-     <h2 class="page-title">الإشعارات</h2>
-     <div class="empty">لا توجد إشعارات جديدة حاليًا.</div>
-    </div>
-   </section>
-
-   <!-- الإعدادات -->
-   <section id="settingsPage" class="hidden">
-    <div class="card">
-     <h3>إعدادات الحساب</h3>
-     <label>الاسم الكامل</label>
-     <input id="editName">
-     <label>اسم المستخدم</label>
-     <input id="editUsername">
-     <label>نبذة شخصية</label>
-     <textarea id="editBio" rows="3"></textarea>
-     <label>الصورة الشخصية</label>
-     <input id="avatarFile" type="file" accept="image/*">
-     <button id="saveProfileBtn" style="width:100%">حفظ التغييرات</button>
-    </div>
-   </section>
+    <section id="settingsPage" class="hidden">
+      <div class="card">
+        <h2 class="page-title">إعدادات الحساب</h2>
+        <label>الاسم</label>
+        <input id="editName" class="field">
+        <label>اسم المستخدم</label>
+        <input id="editUsername" class="field">
+        <label>نبذة عنك</label>
+        <textarea id="editBio" class="field" rows="3"></textarea>
+        <label>الصورة الشخصية</label>
+        <input id="avatarFile" class="field" type="file" accept="image/*">
+        <button id="saveProfileBtn" class="primary">حفظ التعديلات</button>
+      </div>
+    </section>
   </main>
 
-  <aside class="right-side">
-   <div class="card">
-    <h3>مرحبًا بك في وصال</h3>
-    <p class="muted">شارك أفكارك وتواصل مع أصدقائك.</p>
-   </div>
-   <div class="card">
-    <p class="muted">وصال منصة اجتماعية عربية في مرحلة التطوير.</p>
-   </div>
+  <aside class="side right-side">
+    <div class="card">
+      <h3>مرحبًا بك في وصال</h3>
+      <p class="muted">تواصل مع أصدقائك وشارك لحظاتك.</p>
+    </div>
   </aside>
- </div>
 
- <footer class="footer">
-  وصال | WESAL
-  <strong>سمكة</strong>
-  <span>علامة تجارية</span>
- </footer>
 </div>
 
+<nav class="bottom-nav">
+  <button data-page="feed" class="active">🏠</button>
+  <button data-page="people">👥</button>
+  <button data-page="videos">🎬</button>
+  <button data-page="notifications">🔔</button>
+  <button data-page="profile">👤</button>
+</nav>
+
+</section>
+
 <script>
-(()=>{
-'use strict';
+const SUPABASE_URL = 'https://peojnludluhoasympfdd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ';
 
-/* إعدادات قاعدة البيانات */
-const SUPABASE_URL='https://peojnludluhoasympfdd.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_0ZwbLUPe3gVHL_ULZGsBnw_WMgoPfVZ';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $=id=>document.getElementById(id);
-const state={
- db:null,
- user:null,
- profile:null,
- page:'feed',
- profileId:null,
- search:''
+const POSTS = 'post-media';
+const AVATARS = 'avatars';
+
+const state = {
+  user:null,
+  profile:null,
+  page:'feed',
+  profileId:null,
+  search:'',
+  posts:[]
 };
 
-const POSTS='post-media';
-const AVATARS='avatars';
+const $ = id => document.getElementById(id);
 
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;',
- '<':'&lt;',
- '>':'&gt;',
- '"':'&quot;',
- "'":'&#39;'
-}[c]));
-
-function msg(id,text,error=false){
- const el=$(id);
- el.innerHTML=text?
- `<div class="${error?'notice':'success'}">${esc(text)}</div>`:'';
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
 }
 
-function busy(btn,value,label){
- if(!btn)return;
- if(value){
-  btn.dataset.old=btn.textContent;
-  btn.disabled=true;
-  btn.textContent='جارٍ التنفيذ...';
- }else{
-  btn.disabled=false;
-  btn.textContent=label||btn.dataset.old||'تنفيذ';
- }
+function msg(target,text,type='error'){
+  $(target).innerHTML = text
+    ? `<div class="message ${type}">${esc(text)}</div>`
+    : '';
 }
 
-function showAuth(mode='login'){
- $('authView').classList.remove('hidden');
- $('appView').classList.add('hidden');
- $('loginForm').classList.toggle('hidden',mode!=='login');
- $('signupForm').classList.toggle('hidden',mode!=='signup');
- $('loginTab').className=mode==='login'?'':'quiet';
- $('signupTab').className=mode==='signup'?'':'quiet';
+function busy(button,value){
+  button.disabled = value;
+}
+
+function showAuth(){
+  $('authView').classList.remove('hidden');
+  $('appView').classList.add('hidden');
 }
 
 function showApp(){
- $('authView').classList.add('hidden');
- $('appView').classList.remove('hidden');
+  $('authView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
 }
+
+function switchAuth(tab){
+  const login = tab === 'login';
+  $('loginForm').classList.toggle('hidden',!login);
+  $('signupForm').classList.toggle('hidden',login);
+  $('loginTab').classList.toggle('active',login);
+  $('signupTab').classList.toggle('active',!login);
+  msg('authMessage','');
+}
+
+$('loginTab').onclick = () => switchAuth('login');
+$('signupTab').onclick = () => switchAuth('signup');
 
 function identity(value){
- let v=value.trim();
- if(v.includes('@'))return {email:v.toLowerCase()};
- v=v.replace(/[\s()-]/g,'');
+  value = value.trim();
 
- if(/^01[0125]\d{8}$/.test(v))v='+20'+v.slice(1);
- else if(/^20\d{10}$/.test(v))v='+'+v;
+  if(value.includes('@')) return {email:value};
 
- if(!/^\+[1-9]\d{7,14}$/.test(v)){
-  throw Error('أدخل رقم هاتف صحيحًا أو بريدًا إلكترونيًا صحيحًا.');
- }
- return {phone:v};
-}
+  let phone = value.replace(/[^\d+]/g,'');
 
-/* إنشاء الملف الشخصي */
-async function ensureProfile(user,name='',username=''){
- const {data,error}=await state.db.from('profiles')
-  .select('*').eq('id',user.id).maybeSingle();
-
- if(error)throw error;
- if(data){
-  state.profile=data;
-  return data;
- }
-
- const base=(username||('user_'+user.id.slice(0,8)))
-  .toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);
-
- const row={
-  id:user.id,
-  username:base,
-  full_name:name||user.user_metadata?.full_name||'مستخدم وصال',
-  bio:''
- };
-
- const result=await state.db.from('profiles')
-  .upsert(row,{onConflict:'id'}).select().single();
-
- if(result.error)throw result.error;
- state.profile=result.data;
- return result.data;
-}
-
-/* تسجيل الدخول */
-async function login(e){
- e.preventDefault();
- const btn=$('loginBtn');
- busy(btn,true);
- msg('authMessage','');
-
- try{
-  const credentials=identity($('loginIdentity').value);
-
-  const {data,error}=await state.db.auth.signInWithPassword({
-   ...credentials,
-   password:$('loginPassword').value
-  });
-
-  if(error)throw error;
-
-  state.user=data.user;
-  await ensureProfile(state.user);
-  showApp();
-  await switchPage('feed');
-
- }catch(err){
-  msg('authMessage',err.message||'تعذر تسجيل الدخول.',true);
- }finally{
-  busy(btn,false,'تسجيل الدخول إلى وصال');
- }
-}
-
-/* إنشاء حساب */
-async function signup(e){
- e.preventDefault();
- const btn=$('signupBtn');
- busy(btn,true);
- msg('authMessage','');
-
- try{
-  const name=$('signupName').value.trim();
-  const username=$('signupUsername').value.trim().toLowerCase();
-  const credentials=identity($('signupIdentity').value);
-  const password=$('signupPassword').value;
-
-  if(!name)throw Error('أدخل اسمك الكامل.');
-
-  if(!/^[a-z0-9_]{3,30}$/.test(username)){
-   throw Error('اسم المستخدم يجب أن يكون 3 أحرف على الأقل وبالإنجليزية.');
+  if(/^01[0125]\d{8}$/.test(phone)){
+    phone = '+2' + phone;
+  }else if(/^20\d{10}$/.test(phone)){
+    phone = '+' + phone;
   }
 
-  if(password.length<6){
-   throw Error('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+  if(/^\+201[0125]\d{8}$/.test(phone)){
+    return {phone};
   }
 
-  const {data,error}=await state.db.auth.signUp({
-   ...credentials,
-   password,
-   options:{
-    data:{full_name:name,username:username}
-   }
-  });
-
-  if(error)throw error;
-
-  if(data.session&&data.user){
-   state.user=data.user;
-   await ensureProfile(state.user,name,username);
-   showApp();
-   await switchPage('feed');
-   msg('appMessage','أهلًا بك في وصال. تم إنشاء حسابك.');
-  }else{
-   msg('authMessage','تم إنشاء طلب الحساب. إذا كان تأكيد البريد مفعلًا في Supabase، أكمل التأكيد أولًا.');
-  }
-
- }catch(err){
-  msg('authMessage',err.message||'تعذر إنشاء الحساب.',true);
- }finally{
-  busy(btn,false,'إنشاء حساب جديد');
- }
+  return null;
 }
 
-/* استعادة الجلسة */
+async function ensureProfile(user,fullName='',username=''){
+  const {data,error} = await db
+    .from('profiles')
+    .select('*')
+    .eq('id',user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  if(data){
+    state.profile = data;
+    return data;
+  }
+
+  const name = fullName || user.user_metadata?.full_name || 'مستخدم وصال';
+  const uname = username || user.user_metadata?.username || ('user_' + user.id.slice(0,8));
+
+  const {data:created,error:createError} = await db
+    .from('profiles')
+    .upsert({
+      id:user.id,
+      full_name:name,
+      username:uname,
+      bio:''
+    })
+    .select()
+    .single();
+
+  if(createError) throw createError;
+
+  state.profile = created;
+  return created;
+}
+
+async function login(event){
+  event.preventDefault();
+
+  const button = $('loginBtn');
+  busy(button,true);
+  msg('authMessage','');
+
+  try{
+    const loginValue = identity($('loginIdentity').value);
+    if(!loginValue) throw new Error('أدخل بريدًا إلكترونيًا أو رقم هاتف مصري صحيحًا');
+
+    const {data,error} = await db.auth.signInWithPassword({
+      ...loginValue,
+      password:$('loginPassword').value
+    });
+
+    if(error) throw error;
+
+    state.user = data.user;
+    await startApp();
+  }catch(error){
+    msg('authMessage',error.message);
+  }finally{
+    busy(button,false);
+  }
+}
+
+async function signup(event){
+  event.preventDefault();
+
+  const button = $('signupBtn');
+  busy(button,true);
+  msg('authMessage','');
+
+  try{
+    const name = $('signupName').value.trim();
+    const username = $('signupUsername').value.trim().toLowerCase();
+    const loginValue = identity($('signupIdentity').value);
+    const password = $('signupPassword').value;
+
+    if(!name) throw new Error('اكتب اسمك الكامل');
+    if(!/^[a-z0-9_]{3,24}$/.test(username))
+      throw new Error('اسم المستخدم يجب أن يكون 3 أحرف على الأقل وبالإنجليزية');
+    if(!loginValue) throw new Error('أدخل بريدًا إلكترونيًا أو رقم هاتف صحيحًا');
+    if(password.length < 6) throw new Error('كلمة المرور قصيرة');
+
+    const {data,error} = await db.auth.signUp({
+      ...loginValue,
+      password,
+      options:{
+        data:{
+          full_name:name,
+          username:username
+        }
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.user && data.session){
+      state.user = data.user;
+      await ensureProfile(data.user,name,username);
+      await startApp();
+    }else{
+      msg('authMessage','تم إرسال طلب إنشاء الحساب. إذا كان تأكيد الحساب مفعّلًا في Supabase، أكمل التأكيد ثم سجّل الدخول.','success');
+      switchAuth('login');
+    }
+
+  }catch(error){
+    msg('authMessage',error.message);
+  }finally{
+    busy(button,false);
+  }
+}
+
+$('loginForm').addEventListener('submit',login);
+$('signupForm').addEventListener('submit',signup);
+
+async function startApp(){
+  if(!state.user) return;
+
+  try{
+    await ensureProfile(state.user);
+    showApp();
+    await refresh();
+    showPage('feed');
+  }catch(error){
+    showApp();
+    msg('appMessage','تعذر تحميل الملف الشخصي: '+error.message);
+  }
+}
+
 async function refresh(){
- const {data,error}=await state.db.auth.getSession();
- if(error)throw error;
-
- if(data.session){
-  state.user=data.session.user;
-  await ensureProfile(state.user);
-  showApp();
-  await switchPage('feed');
- }else{
-  showAuth();
- }
-}
-
-/* تحميل المنشورات */
-async function loadFeed(){
- const list=$('feedList');
- list.innerHTML='<div class="empty">جارٍ تحميل المنشورات...</div>';
-
- let query=state.db.from('posts')
-  .select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)')
-  .order('created_at',{ascending:false})
-  .limit(50);
-
- if(state.search){
-  query=query.ilike('content','%'+state.search+'%');
- }
-
- const {data,error}=await query;
-
- if(error){
-  list.innerHTML='<div class="notice">تعذر تحميل المنشورات: '+esc(error.message)+'</div>';
-  return;
- }
-
- if(!data?.length){
-  list.innerHTML='<div class="card empty">لا توجد منشورات حتى الآن.</div>';
-  return;
- }
-
- const ids=data.map(p=>p.id);
-
- const [likes,comments]=await Promise.all([
-  state.db.from('likes')
-   .select('post_id,user_id').in('post_id',ids),
-
-  state.db.from('comments')
-   .select('id,post_id,user_id,content,created_at,profiles(full_name,username)')
-   .in('post_id',ids)
-   .order('created_at',{ascending:true})
- ]);
-
- if(likes.error||comments.error){
-  msg('appMessage',(likes.error||comments.error).message,true);
- }
-
- list.innerHTML=data.map(p=>renderPost(
-  p,
-  (likes.data||[]).filter(x=>x.post_id===p.id),
-  (comments.data||[]).filter(x=>x.post_id===p.id)
- )).join('');
-}
-
-/* شكل المنشور */
-function renderPost(p,likes,comments){
- const profile=p.profiles||{};
- const liked=likes.some(x=>x.user_id===state.user.id);
-
- const avatar=profile.avatar_url?
-  `<img class="avatar" src="${esc(profile.avatar_url)}">`:
-  `<div class="avatar">${esc((profile.full_name||'و').slice(0,1))}</div>`;
-
- return `
- <article class="card" data-post="${p.id}">
-  <div class="post-head">
-   ${avatar}
-   <div>
-    <b>${esc(profile.full_name||'مستخدم وصال')}</b>
-    <div class="muted">
-     @${esc(profile.username||'user')} ·
-     ${new Date(p.created_at).toLocaleString('ar-EG')}
-    </div>
-   </div>
-  </div>
-
-  <div class="post-text">${esc(p.content||'')}</div>
-
-  ${p.image_url?
-   `<img class="post-image" src="${esc(p.image_url)}" alt="صورة المنشور">`:''}
-
-  <p class="muted">${likes.length} إعجاب · ${comments.length} تعليق</p>
-
-  <div class="actions">
-   <button class="${liked?'':'secondary'}"
-    data-action="like" data-id="${p.id}">
-    ${liked?'♥ أعجبك':'♡ إعجاب'}
-   </button>
-   <button class="secondary" data-action="focus" data-id="${p.id}">تعليق</button>
-   <button class="quiet" data-action="profile" data-id="${profile.id||p.user_id}">الملف</button>
-  </div>
-
-  <div>
-   ${comments.slice(-5).map(c=>`
-    <div class="comment">
-     <b>${esc(c.profiles?.full_name||'مستخدم')}</b>
-     ${esc(c.content)}
-    </div>`).join('')}
-  </div>
-
-  <form class="comment-form" data-form="comment" data-id="${p.id}">
-   <input name="content" required maxlength="1000" placeholder="اكتب تعليقًا...">
-   <button type="submit">إرسال</button>
-  </form>
- </article>`;
-}
-
-/* نشر منشور */
-async function publish(){
- const btn=$('publishBtn');
- const content=$('postContent').value.trim();
- const file=$('postImage').files[0];
-
- if(!content&&!file){
-  return msg('appMessage','اكتب منشورًا أو اختر صورة.',true);
- }
-
- if(file&&(!file.type.startsWith('image/')||file.size>10*1024*1024)){
-  return msg('appMessage','الصورة يجب ألا تتجاوز 10 ميجابايت.',true);
- }
-
- busy(btn,true);
-
- try{
-  let image_url=null;
-
-  if(file){
-   const ext=(file.name.split('.').pop()||'jpg')
-    .replace(/[^a-z0-9]/gi,'');
-   const path=`${state.user.id}/${Date.now()}.${ext}`;
-
-   const upload=await state.db.storage.from(POSTS)
-    .upload(path,file,{contentType:file.type});
-
-   if(upload.error)throw upload.error;
-
-   image_url=state.db.storage.from(POSTS)
-    .getPublicUrl(path).data.publicUrl;
-  }
-
-  const {error}=await state.db.from('posts').insert({
-   user_id:state.user.id,
-   content,
-   image_url
-  });
-
-  if(error)throw error;
-
-  $('postContent').value='';
-  $('postImage').value='';
-  msg('appMessage','تم نشر منشورك بنجاح.');
   await loadFeed();
-
- }catch(err){
-  msg('appMessage',err.message,true);
- }finally{
-  busy(btn,false,'نشر المنشور');
- }
 }
 
-/* الإعجاب */
-async function likePost(id){
- try{
-  const {data,error}=await state.db.from('likes')
-   .select('post_id')
-   .eq('post_id',id)
-   .eq('user_id',state.user.id)
-   .maybeSingle();
-
-  if(error)throw error;
-
-  const result=data?
-   await state.db.from('likes').delete()
-    .eq('post_id',id).eq('user_id',state.user.id):
-   await state.db.from('likes').insert({
-    post_id:id,
-    user_id:state.user.id
-   });
-
-  if(result.error)throw result.error;
-  await loadFeed();
-
- }catch(err){
-  msg('appMessage',err.message,true);
- }
-}
-
-/* التعليقات */
-async function addComment(form){
- const content=new FormData(form).get('content').trim();
- if(!content)return;
-
- const btn=form.querySelector('button');
- busy(btn,true);
-
- try{
-  const {error}=await state.db.from('comments').insert({
-   post_id:form.dataset.id,
-   user_id:state.user.id,
-   content
-  });
-
-  if(error)throw error;
-  await loadFeed();
-
- }catch(err){
-  msg('appMessage',err.message,true);
-  busy(btn,false,'إرسال');
- }
-}
-
-/* الملف الشخصي */
-async function openProfile(id){
- state.profileId=id;
- state.page='profile';
- showPage('profile');
-
- const box=$('profileContent');
- box.innerHTML='<div class="empty">جارٍ تحميل الملف الشخصي...</div>';
-
- const {data:p,error}=await state.db.from('profiles')
-  .select('*').eq('id',id).maybeSingle();
-
- if(error||!p){
-  box.innerHTML='<div class="card">تعذر العثور على الملف الشخصي.</div>';
-  return;
- }
-
- const [followers,following,posts,follow]=await Promise.all([
-  state.db.from('follows').select('*',{count:'exact',head:true})
-   .eq('following_id',id),
-
-  state.db.from('follows').select('*',{count:'exact',head:true})
-   .eq('follower_id',id),
-
-  state.db.from('posts')
-   .select('id,content,image_url,created_at')
-   .eq('user_id',id)
-   .order('created_at',{ascending:false})
-   .limit(20),
-
-  id===state.user.id?
-   Promise.resolve({data:null}):
-   state.db.from('follows')
-    .select('follower_id')
-    .eq('follower_id',state.user.id)
-    .eq('following_id',id)
-    .maybeSingle()
- ]);
-
- const avatar=p.avatar_url?
-  `<img class="avatar" src="${esc(p.avatar_url)}">`:
-  `<div class="avatar">${esc((p.full_name||'و').slice(0,1))}</div>`;
-
- box.innerHTML=`
- <div class="card">
-  <div class="profile-cover"></div>
-  <div class="profile-info">
-   ${avatar}
-   <div>
-    <h2>${esc(p.full_name||'مستخدم وصال')}</h2>
-    <div class="muted">@${esc(p.username||'')}</div>
-   </div>
-  </div>
-
-  <p>${esc(p.bio||'لا توجد نبذة شخصية.')}</p>
-
-  <p>
-   ${followers.count||0} متابع
-   ·
-   ${following.count||0} يتابع
-  </p>
-
-  ${id!==state.user.id?
-   `<button id="followBtn" data-id="${id}" data-following="${!!follow.data}">
-    ${follow.data?'إلغاء المتابعة':'متابعة'}
-   </button>`:''}
- </div>
-
- <h3>المنشورات</h3>
-
- ${(posts.data||[]).map(x=>`
-  <div class="card">
-   <div class="muted">${new Date(x.created_at).toLocaleString('ar-EG')}</div>
-   <p>${esc(x.content||'')}</p>
-   ${x.image_url?`<img class="post-image" src="${esc(x.image_url)}">`:''}
-  </div>
- `).join('')||'<div class="card empty">لا توجد منشورات.</div>'}
- `;
-}
-
-/* متابعة الأشخاص */
-async function followUser(btn){
- const id=btn.dataset.id;
- const following=btn.dataset.following==='true';
- btn.disabled=true;
-
- try{
-  const result=following?
-   await state.db.from('follows').delete()
-    .eq('follower_id',state.user.id)
-    .eq('following_id',id):
-   await state.db.from('follows').insert({
-    follower_id:state.user.id,
-    following_id:id
-   });
-
-  if(result.error)throw result.error;
-  await openProfile(id);
-
- }catch(err){
-  msg('appMessage',err.message,true);
-  btn.disabled=false;
- }
-}
-
-/* اكتشاف الأشخاص */
-async function loadPeople(){
- const box=$('peopleList');
- box.innerHTML='<div class="empty">جارٍ تحميل الأشخاص...</div>';
-
- const {data,error}=await state.db.from('profiles')
-  .select('id,username,full_name,avatar_url')
-  .neq('id',state.user.id)
-  .limit(50);
-
- if(error){
-  box.innerHTML='<div class="notice">'+esc(error.message)+'</div>';
-  return;
- }
-
- box.innerHTML=(data||[]).map(p=>`
-  <div class="card">
-   <b>${esc(p.full_name||'مستخدم وصال')}</b>
-   <div class="muted">@${esc(p.username||'')}</div>
-   <button class="secondary" data-action="profile" data-id="${p.id}">
-    عرض الملف الشخصي
-   </button>
-  </div>
- `).join('')||'<div class="empty">لا يوجد أشخاص حتى الآن.</div>';
-}
-
-/* التنقل بين الصفحات */
 function showPage(page){
- state.page=page;
+  state.page = page;
 
- ['feed','profile','people','settings','videos','notifications']
- .forEach(p=>{
-  $(p+'Page').classList.toggle('hidden',p!==page);
- });
+  const pages = [
+    'feed','profile','people','videos','notifications','settings'
+  ];
 
- document.querySelectorAll('[data-page]').forEach(b=>{
-  b.classList.toggle('active',b.dataset.page===page);
- });
+  pages.forEach(name=>{
+    $(name+'Page').classList.toggle('hidden',name!==page);
+  });
+
+  document.querySelectorAll('[data-page]').forEach(button=>{
+    button.classList.toggle('active',button.dataset.page===page);
+  });
+
+  if(page==='feed') loadFeed();
+  if(page==='people') loadPeople();
+  if(page==='profile') openProfile(state.profile?.id);
+  if(page==='settings') fillSettings();
+  if(page==='videos') loadVideos();
 }
 
-async function switchPage(page){
- showPage(page);
-
- if(page==='feed')await loadFeed();
- if(page==='people')await loadPeople();
- if(page==='profile')await openProfile(state.user.id);
-
- if(page==='settings'){
-  $('editName').value=state.profile?.full_name||'';
-  $('editUsername').value=state.profile?.username||'';
-  $('editBio').value=state.profile?.bio||'';
- }
-}
-
-/* حفظ الإعدادات */
-async function saveProfile(){
- const btn=$('saveProfileBtn');
- busy(btn,true);
-
- try{
-  const row={
-   id:state.user.id,
-   full_name:$('editName').value.trim(),
-   username:$('editUsername').value.trim().toLowerCase(),
-   bio:$('editBio').value.trim()
-  };
-
-  if(!row.full_name||!row.username){
-   throw Error('الاسم واسم المستخدم مطلوبان.');
+document.addEventListener('click',event=>{
+  const button = event.target.closest('[data-page]');
+  if(button){
+    showPage(button.dataset.page);
   }
-
-  if(!/^[a-z0-9_]{3,30}$/.test(row.username)){
-   throw Error('اسم المستخدم غير صحيح.');
-  }
-
-  const file=$('avatarFile').files[0];
-
-  if(file){
-   if(!file.type.startsWith('image/')||file.size>5*1024*1024){
-    throw Error('الصورة يجب ألا تتجاوز 5 ميجابايت.');
-   }
-
-   const ext=(file.name.split('.').pop()||'jpg')
-    .replace(/[^a-z0-9]/gi,'');
-   const path=`${state.user.id}/${Date.now()}.${ext}`;
-
-   const up=await state.db.storage.from(AVATARS)
-    .upload(path,file,{contentType:file.type});
-
-   if(up.error)throw up.error;
-
-   row.avatar_url=state.db.storage.from(AVATARS)
-    .getPublicUrl(path).data.publicUrl;
-
-  }else if(state.profile?.avatar_url){
-   row.avatar_url=state.profile.avatar_url;
-  }
-
-  const {data,error}=await state.db.from('profiles')
-   .upsert(row,{onConflict:'id'})
-   .select().single();
-
-  if(error)throw error;
-
-  state.profile=data;
-  msg('appMessage','تم حفظ بياناتك بنجاح.');
-  await openProfile(state.user.id);
-
- }catch(err){
-  msg('appMessage',err.message,true);
- }finally{
-  busy(btn,false,'حفظ التغييرات');
- }
-}
-
-/* تسجيل الخروج */
-async function logout(){
- const {error}=await state.db.auth.signOut();
-
- if(error){
-  return msg('appMessage',error.message,true);
- }
-
- state.user=null;
- state.profile=null;
- showAuth('login');
-}
-
-/* تشغيل التطبيق */
-async function boot(){
- if(!window.supabase){
-  msg('authMessage','تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.',true);
-  return;
- }
-
- state.db=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
- );
-
- $('loginTab').onclick=()=>showAuth('login');
- $('signupTab').onclick=()=>showAuth('signup');
-
- $('loginForm').addEventListener('submit',login);
- $('signupForm').addEventListener('submit',signup);
-
- $('logoutBtn').onclick=logout;
- $('publishBtn').onclick=publish;
- $('saveProfileBtn').onclick=saveProfile;
-
- document.querySelectorAll('[data-page]').forEach(btn=>{
-  btn.addEventListener('click',()=>switchPage(btn.dataset.page));
- });
-
- document.addEventListener('click',async e=>{
-  const action=e.target.closest('[data-action]');
-
-  if(action){
-   if(action.dataset.action==='like'){
-    await likePost(action.dataset.id);
-   }
-
-   if(action.dataset.action==='profile'){
-    await openProfile(action.dataset.id);
-   }
-
-   if(action.dataset.action==='focus'){
-    document.querySelector(
-     `[data-post="${action.dataset.id}"] input[name="content"]`
-    )?.focus();
-   }
-  }
-
-  const follow=e.target.closest('#followBtn');
-  if(follow)await followUser(follow);
- });
-
- document.addEventListener('submit',async e=>{
-  const form=e.target.closest('form[data-form="comment"]');
-  if(!form)return;
-
-  e.preventDefault();
-  await addComment(form);
- });
-
- let timer;
-
- $('searchInput').addEventListener('input',()=>{
-  clearTimeout(timer);
-
-  timer=setTimeout(()=>{
-   state.search=$('searchInput').value.trim();
-
-   if(state.page==='feed')loadFeed();
-  },400);
- });
-
- await refresh();
-}
-
-boot().catch(err=>{
- showAuth();
- msg('authMessage',err.message||'تعذر تشغيل وصال.',true);
 });
 
-})();</script>
+async function loadFeed(){
+  const box = $('feedList');
+  box.innerHTML = '<div class="card empty">جار تحميل المنشورات...</div>';
 
-<!-- WESAL VISUAL UPDATE 1.1 -->
+  let query = db.from('posts')
+    .select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)')
+    .order('created_at',{ascending:false})
+    .limit(50);
 
-<style>
-:root {
-  --wesal-blue: #1877f2;
-  --wesal-bg: #f0f2f5;
-  --wesal-white: #ffffff;
-}
-
-body {
-  background: var(--wesal-bg);
-}
-
-button {
-  cursor: pointer;
-}
-
-.top-nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.top-nav button {
-  border-radius: 10px;
-  transition: .2s;
-}
-
-.top-nav button:hover {
-  background: #e7f3ff;
-  color: var(--wesal-blue);
-}
-
-#feedList > *,
-.stories,
-.story,
-#profilePage,
-#peoplePage,
-#videosPage,
-#notificationsPage,
-#settingsPage {
-  border-radius: 14px;
-}
-
-#wesalMobileNav {
-  display: none;
-}
-
-@media (max-width: 850px) {
-  #wesalMobileNav {
-    position: fixed;
-    bottom: 0;
-    right: 0;
-    left: 0;
-    z-index: 99999;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    background: white;
-    border-top: 1px solid #ddd;
-    padding: 9px 3px calc(9px + env(safe-area-inset-bottom));
-    box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+  if(state.search){
+    query = query.ilike('content','%'+state.search+'%');
   }
 
-  #wesalMobileNav button {
-    flex: 1;
-    border: 0;
-    background: transparent;
-    color: #65676b;
-    font-size: 12px;
-    padding: 7px 2px;
-    border-radius: 8px;
+  const {data,error} = await query;
+
+  if(error){
+    box.innerHTML = `<div class="card empty">${esc(error.message)}</div>`;
+    return;
   }
 
-  #wesalMobileNav button.active {
-    color: #1877f2;
-    font-weight: bold;
-    background: #e7f3ff;
+  state.posts = data || [];
+
+  if(!state.posts.length){
+    box.innerHTML = '<div class="card empty">لا توجد منشورات حتى الآن. كن أول من ينشر!</div>';
+    return;
   }
 
-  body {
-    padding-bottom: 75px;
-  }
+  const postIds = state.posts.map(p=>p.id);
+
+  const [likesResult,commentsResult] = await Promise.all([
+    db.from('likes').select('post_id,user_id').in('post_id',postIds),
+    db.from('comments')
+      .select('id,post_id,user_id,content,created_at,profiles(full_name,username)')
+      .in('post_id',postIds)
+      .order('created_at',{ascending:true})
+  ]);
+
+  const likes = likesResult.data || [];
+  const comments = commentsResult.data || [];
+
+  box.innerHTML = state.posts.map(post=>{
+    const postLikes = likes.filter(x=>x.post_id===post.id);
+    const postComments = comments.filter(x=>x.post_id===post.id);
+    return renderPost(post,postLikes,postComments);
+  }).join('');
 }
-</style>
 
-<script>
-(function () {
-  "use strict";
+function renderPost(post,likes=[],comments=[]){
+  const profile = post.profiles || {};
+  const liked = likes.some(x=>x.user_id===state.user.id);
+  const avatar = profile.avatar_url || '';
+  const name = profile.full_name || 'مستخدم وصال';
+  const media = post.image_url || '';
 
-  function startWesalUpdate() {
-    if (!document.body) return;
+  let mediaHTML = '';
+  if(media){
+    if(/\.(mp4|webm|mov)(\?|$)/i.test(media)){
+      mediaHTML = `<video class="post-media" controls src="${esc(media)}"></video>`;
+    }else{
+      mediaHTML = `<img class="post-media" src="${esc(media)}" alt="منشور">`;
+    }
+  }
 
-    // منع تكرار شريط التنقل
-    if (document.getElementById("wesalMobileNav")) return;
+  return `
+  <article class="card" data-post="${esc(post.id)}">
+    <div class="post-head">
+      <img class="avatar" src="${esc(avatar)}" onerror="this.style.display='none'">
+      <div>
+        <div class="post-name">${esc(name)}</div>
+        <div class="muted">@${esc(profile.username || 'user')} · ${new Date(post.created_at).toLocaleString('ar-EG')}</div>
+      </div>
+    </div>
 
-    const nav = document.createElement("nav");
-    nav.id = "wesalMobileNav";
-    nav.setAttribute("aria-label", "التنقل الرئيسي");
+    <div class="post-content">${esc(post.content || '')}</div>
+    ${mediaHTML}
 
-    const pages = [
-      { id: "feed", label: "الرئيسية", icon: "🏠" },
-      { id: "people", label: "الأصدقاء", icon: "👥" },
-      { id: "videos", label: "الفيديوهات", icon: "🎬" },
-      { id: "notifications", label: "الإشعارات", icon: "🔔" },
-      { id: "profile", label: "حسابي", icon: "👤" }
-    ];
+    <div class="muted" style="margin-top:10px">
+      ${likes.length} إعجاب · ${comments.length} تعليق
+    </div>
 
-    pages.forEach(function (page) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.page = page.id;
-      button.innerHTML = page.icon + "<br>" + page.label;
+    <div class="post-actions">
+      <button data-action="like" data-id="${esc(post.id)}">${liked?'❤️ أعجبني':'👍 إعجاب'}</button>
+      <button data-action="focus" data-id="${esc(post.id)}">💬 تعليق</button>
+      <button data-action="profile" data-id="${esc(post.user_id)}">👤 الملف الشخصي</button>
+    </div>
 
-      button.addEventListener("click", function () {
-        const originalButton = document.querySelector(
-          '.top-nav [data-page="' + page.id + '"]'
-        ) || document.querySelector(
-          '.side [data-page="' + page.id + '"]'
-        );
+    <div class="comments">
+      ${comments.map(c=>`
+        <div class="comment">
+          <b>${esc(c.profiles?.full_name || 'مستخدم')}</b>
+          <div>${esc(c.content)}</div>
+        </div>
+      `).join('')}
+    </div>
 
-        if (originalButton) {
-          originalButton.click();
-        }
+    <form class="comment-form" data-form="comment" data-id="${esc(post.id)}">
+      <input class="field" name="content" placeholder="اكتب تعليقًا..." required>
+      <button class="primary">إرسال</button>
+    </form>
+  </article>`;
+}
 
-        updateActive(page.id);
-      });
+async function publish(){
+  const button = $('publishBtn');
+  const content = $('postContent').value.trim();
+  const file = $('postImage').files[0];
 
-      nav.appendChild(button);
-    });
+  if(!content && !file){
+    msg('appMessage','اكتب منشورًا أو اختر صورة أو فيديو');
+    return;
+  }
 
-    // إضافة الشريط بأمان
-    if (document.body) {
-      document.body.appendChild(nav);
+  busy(button,true);
+  msg('appMessage','');
+
+  try{
+    let imageUrl = null;
+
+    if(file){
+      const ext = file.name.split('.').pop();
+      const path = state.user.id+'/'+Date.now()+'.'+ext;
+
+      const {error:uploadError} = await db.storage
+        .from(POSTS)
+        .upload(path,file,{upsert:false});
+
+      if(uploadError) throw uploadError;
+
+      const {data} = db.storage.from(POSTS).getPublicUrl(path);
+      imageUrl = data.publicUrl;
     }
 
-    function updateActive(pageId) {
-      nav.querySelectorAll("button").forEach(function (button) {
-        button.classList.toggle(
-          "active",
-          button.dataset.page === pageId
-        );
+    const {error} = await db.from('posts').insert({
+      user_id:state.user.id,
+      content:content,
+      image_url:imageUrl
+    });
+
+    if(error) throw error;
+
+    $('postContent').value='';
+    $('postImage').value='';
+    msg('appMessage','تم نشر المنشور بنجاح','success');
+    await loadFeed();
+
+  }catch(error){
+    msg('appMessage',error.message);
+  }finally{
+    busy(button,false);
+  }
+}
+
+$('publishBtn').onclick = publish;
+
+async function likePost(postId){
+  try{
+    const {data,error} = await db.from('likes')
+      .select('post_id')
+      .eq('post_id',postId)
+      .eq('user_id',state.user.id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(data){
+      const result = await db.from('likes')
+        .delete()
+        .eq('post_id',postId)
+        .eq('user_id',state.user.id);
+      if(result.error) throw result.error;
+    }else{
+      const result = await db.from('likes').insert({
+        post_id:postId,
+        user_id:state.user.id
       });
+      if(result.error) throw result.error;
     }
 
-    document.querySelectorAll("[data-page]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        updateActive(button.dataset.page);
-      });
+    await loadFeed();
+  }catch(error){
+    msg('appMessage',error.message);
+  }
+}
+
+async function addComment(form){
+  const postId = form.dataset.id;
+  const content = form.elements.content.value.trim();
+  if(!content) return;
+
+  const button = form.querySelector('button');
+  busy(button,true);
+
+  try{
+    const {error} = await db.from('comments').insert({
+      post_id:postId,
+      user_id:state.user.id,
+      content
     });
 
-    updateActive("feed");
+    if(error) throw error;
+    await loadFeed();
+  }catch(error){
+    msg('appMessage',error.message);
+  }finally{
+    busy(button,false);
+  }
+}
+
+document.addEventListener('click',event=>{
+  const button = event.target.closest('[data-action]');
+  if(!button) return;
+
+  const action = button.dataset.action;
+  const id = button.dataset.id;
+
+  if(action==='like') likePost(id);
+
+  if(action==='profile') openProfile(id);
+
+  if(action==='focus'){
+    const post = document.querySelector(`[data-post="${CSS.escape(id)}"]`);
+    post?.querySelector('input[name="content"]')?.focus();
+  }
+});
+
+document.addEventListener('submit',event=>{
+  const form = event.target.closest('[data-form="comment"]');
+  if(form){
+    event.preventDefault();
+    addComment(form);
+  }
+});
+
+async function openProfile(id){
+  if(!id) return;
+
+  state.profileId = id;
+  state.page = 'profile';
+
+  const box = $('profileContent');
+  box.innerHTML = '<div class="card empty">جار تحميل الملف الشخصي...</div>';
+
+  const {data:p,error} = await db.from('profiles')
+    .select('*')
+    .eq('id',id)
+    .maybeSingle();
+
+  if(error || !p){
+    box.innerHTML = '<div class="card empty">تعذر العثور على هذا الملف الشخصي</div>';
+    return;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startWesalUpdate, {
-      once: true
-    });
-  } else {
-    startWesalUpdate();
+  const cover = p.cover_url || '';
+  const avatar = p.avatar_url || '';
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="profile-cover">
+        ${cover?`<img src="${esc(cover)}">`:''}
+      </div>
+      <div class="profile-info">
+        <img class="avatar" src="${esc(avatar)}" onerror="this.style.display='none'">
+        <div>
+          <h2>${esc(p.full_name)}</h2>
+          <div class="muted">@${esc(p.username || '')}</div>
+          <p>${esc(p.bio || '')}</p>
+        </div>
+      </div>
+    </div>
+    <h3>منشورات ${esc(p.full_name)}</h3>
+    <div id="userPosts"></div>
+  `;
+
+  const {data:posts,error:postError} = await db.from('posts')
+    .select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)')
+    .eq('user_id',id)
+    .order('created_at',{ascending:false});
+
+  const postBox = $('userPosts');
+
+  if(postError){
+    postBox.innerHTML = `<div class="card">${esc(postError.message)}</div>`;
+    return;
   }
-})();
+
+  if(!posts?.length){
+    postBox.innerHTML = '<div class="card empty">لا توجد منشورات لهذا العضو</div>';
+    return;
+  }
+
+  postBox.innerHTML = posts.map(p=>renderPost(p,[],[])).join('');
+}
+
+async function loadPeople(){
+  const box = $('peopleList');
+  box.innerHTML = '<div class="empty">جار تحميل الأعضاء...</div>';
+
+  const {data,error} = await db.from('profiles')
+    .select('id,full_name,username,avatar_url')
+    .neq('id',state.user.id)
+    .order('created_at',{ascending:false})
+    .limit(50);
+
+  if(error){
+    box.innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+    return;
+  }
+
+  if(!data?.length){
+    box.innerHTML = '<div class="empty">لا يوجد أعضاء آخرون حتى الآن</div>';
+    return;
+  }
+
+  box.innerHTML = data.map(p=>`
+    <div class="people-item">
+      <img class="avatar" src="${esc(p.avatar_url || '')}" onerror="this.style.display='none'">
+      <div style="flex:1">
+        <b>${esc(p.full_name)}</b>
+        <div class="muted">@${esc(p.username || '')}</div>
+      </div>
+      <button class="secondary" data-action="profile" data-id="${esc(p.id)}">عرض</button>
+    </div>
+  `).join('');
+}
+
+async function loadVideos(){
+  const box = $('videosList');
+  box.innerHTML = '<div class="card empty">جار تحميل الفيديوهات...</div>';
+
+  const {data,error} = await db.from('posts')
+    .select('id,user_id,content,image_url,created_at,profiles(id,username,full_name,avatar_url)')
+    .not('image_url','is',null)
+    .order('created_at',{ascending:false})
+    .limit(50);
+
+  if(error){
+    box.innerHTML = `<div class="card">${esc(error.message)}</div>`;
+    return;
+  }
+
+  const videos = (data || []).filter(p=>/\.(mp4|webm|mov)(\?|$)/i.test(p.image_url || ''));
+
+  if(!videos.length){
+    box.innerHTML = '<div class="card empty">لا توجد فيديوهات حاليًا</div>';
+    return;
+  }
+
+  box.innerHTML = videos.map(p=>renderPost(p,[],[])).join('');
+}
+
+function fillSettings(){
+  $('editName').value = state.profile?.full_name || '';
+  $('editUsername').value = state.profile?.username || '';
+  $('editBio').value = state.profile?.bio || '';
+}
+
+async function saveProfile(){
+  const button = $('saveProfileBtn');
+  busy(button,true);
+
+  try{
+    const name = $('editName').value.trim();
+    const username = $('editUsername').value.trim().toLowerCase();
+    const bio = $('editBio').value.trim();
+
+    if(!name) throw new Error('الاسم مطلوب');
+    if(!/^[a-z0-9_]{3,24}$/.test(username))
+      throw new Error('اسم المستخدم يجب أن يكون 3 أحرف على الأقل وبالإنجليزية');
+
+    const updates = {
+      full_name:name,
+      username,
+      bio
+    };
+
+    const file = $('avatarFile').files[0];
+
+    if(file){
+      const ext = file.name.split('.').pop();
+      const path = state.user.id+'/'+Date.now()+'.'+ext;
+
+      const {error:uploadError} = await db.storage
+        .from(AVATARS)
+        .upload(path,file,{upsert:true});
+
+      if(uploadError) throw uploadError;
+
+      const {data} = db.storage.from(AVATARS).getPublicUrl(path);
+      updates.avatar_url = data.publicUrl;
+    }
+
+    const {data,error} = await db.from('profiles')
+      .update(updates)
+      .eq('id',state.user.id)
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    state.profile = data;
+    $('avatarFile').value='';
+    msg('appMessage','تم حفظ تعديلات الملف الشخصي','success');
+
+  }catch(error){
+    msg('appMessage',error.message);
+  }finally{
+    busy(button,false);
+  }
+}
+
+$('saveProfileBtn').onclick = saveProfile;
+
+$('searchInput').addEventListener('input',event=>{
+  state.search = event.target.value.trim();
+  if(state.page==='feed') loadFeed();
+});
+
+$('logoutBtn').onclick = async ()=>{
+  const {error} = await db.auth.signOut();
+  if(error){
+    msg('appMessage',error.message);
+    return;
+  }
+
+  state.user=null;
+  state.profile=null;
+  showAuth();
+};
+
+async function init(){
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    msg('authMessage',error.message);
+    showAuth();
+    return;
+  }
+
+  if(data.session){
+    state.user = data.session.user;
+    await startApp();
+  }else{
+    showAuth();
+  }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+    state.user=null;
+    state.profile=null;
+    showAuth();
+  }
+});
+
+init();
 </script>
-
-<!-- END WESAL VISUAL UPDATE 1.1 -->
 
 </body>
 </html>
