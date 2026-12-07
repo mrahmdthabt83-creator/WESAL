@@ -1030,5 +1030,110 @@ async function uploadMedia(file,bucket){
 }
 </script>
 
+<style id="wesal-top-navigation-update">
+/* إخفاء شريط التنقل السفلي */
+.bottom-nav,
+.bottom-navigation,
+.mobile-nav,
+nav.bottom-nav {
+  display: none !important;
+}
+
+/* شريط التنقل العلوي */
+.wesal-top-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--card, #fff);
+  border-bottom: 1px solid var(--line, #ddd);
+  box-shadow: 0 2px 5px rgba(0,0,0,.05);
+  direction: rtl;
+}
+
+.wesal-top-navigation button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted, #777);
+  padding: 10px 2px 7px;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.wesal-top-navigation button.active {
+  color: var(--blue, #1877f2);
+  border-bottom-color: var(--blue, #1877f2);
+}
+
+.wesal-top-navigation button span {
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+@media(max-width:600px) {
+  .wesal-top-navigation button {
+    font-size: 19px;
+    padding: 9px 1px 6px;
+  }
+}
+</style>
+
+<script id="wesal-top-navigation-script">
+(function(){
+  const oldNav = document.querySelector('.wesal-top-navigation');
+  if(oldNav) oldNav.remove();
+
+  const nav = document.createElement('nav');
+  nav.className = 'wesal-top-navigation';
+
+  const pages = [
+    ['feed','🏠','الرئيسية'],
+    ['people','👥','الأعضاء'],
+    ['videos','🎬','الفيديوهات'],
+    ['notifications','🔔','الإشعارات'],
+    ['profile','👤','حسابي']
+  ];
+
+  nav.innerHTML = pages.map((p,i)=>`
+    <button type="button"
+      data-wesal-page="${p[0]}"
+      class="${i===0?'active':''}">
+      ${p[1]}<span>${p[2]}</span>
+    </button>
+  `).join('');
+
+  function insertNav(){
+    const header = document.querySelector('.top-nav, header');
+
+    if(header && header.parentNode){
+      header.insertAdjacentElement('afterend',nav);
+    }
+  }
+
+  insertNav();
+
+  nav.addEventListener('click',function(e){
+    const btn=e.target.closest('button[data-wesal-page]');
+    if(!btn)return;
+
+    nav.querySelectorAll('button').forEach(b=>{
+      b.classList.remove('active');
+    });
+    btn.classList.add('active');
+
+    if(typeof window.showPage==='function'){
+      window.showPage(btn.dataset.wesalPage);
+    }
+  });
+})();
+</script>
+ 
  body>
 </html>
